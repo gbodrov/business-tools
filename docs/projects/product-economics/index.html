@@ -404,44 +404,23 @@ document.addEventListener('keydown',handleEnter);
 function mobilePriceMedia(){return window.matchMedia('(max-width: 850px), (pointer: coarse)')}
 function updateMobilePriceRanges(){
  if(!mobilePriceMedia().matches)return;
- const pairs=[[$('price'),$('price-range')],...Array.from(document.querySelectorAll('.raw-row'),row=>[row.querySelector('.raw-price'),row.querySelector('.raw-price-range')])];
- for(const [input,slider] of pairs){
-  const value=Math.max(0,weightValue(input));
-  const base=mobilePriceMedia().matches?1000:2000;
-  slider.max=value<=base?base:Math.ceil(value*1.25);
-  slider.value=value;
+ const salePrice=num('price');
+ const saleRange=$('price-range');
+ saleRange.max=Number(saleRange.dataset.mobileCeiling)||salePrice||1000;
+ saleRange.value=salePrice;
+ const rawCeiling=salePrice>0?salePrice:1000;
+ for(const row of document.querySelectorAll('.raw-row')){
+  const slider=row.querySelector('.raw-price-range');
+  slider.max=rawCeiling;
+  slider.value=Math.min(rawCeiling,Math.max(0,weightValue(row.querySelector('.raw-price'))));
  }
 }
+$('price-range').dataset.mobileCeiling=String(Math.max(0,num('price')));
+updateMobilePriceRanges();
 mobilePriceMedia().addEventListener?.('change',updateMobilePriceRanges);
 document.addEventListener('input',event=>{
- if(event.target.id==='price'||event.target.classList.contains('raw-price'))updateMobilePriceRanges();
+ if(event.target.id!=='price')return;
+ $('price-range').dataset.mobileCeiling=String(Math.max(0,num('price')));
+ updateMobilePriceRanges();
 });
-
-function updateExpandedChart(c){
- const expanded=$('chart-expanded');
- if(!$('chart-dialog').open||!expanded.clientWidth||!expanded.clientHeight)return;
- renderWaterfall(c,{width:expanded.clientWidth,height:expanded.clientHeight});
-}
-$('chart-zoom').onclick=()=>{
- if(!$('waterfall').querySelector('svg'))return;
- $('chart-dialog').showModal();
- updateExpandedChart(calc());
-};
-if(typeof ResizeObserver==='function'){
- new ResizeObserver(()=>{if($('chart-dialog').open)updateExpandedChart(calc())}).observe($('chart-expanded'));
-}
-$('waterfall').onclick=()=>{
- const zoom=$('chart-zoom');
- if(zoom.getClientRects().length)zoom.click();
-};
-document.querySelectorAll('[data-chart-unit]').forEach(button=>{
- button.onclick=()=>{
-  document.querySelectorAll('[data-chart-unit]').forEach(other=>other.setAttribute('aria-pressed',String(other.dataset.chartUnit===button.dataset.chartUnit)));
-  renderWaterfall(calc());
- };
-});
-$('chart-close').onclick=()=>$('chart-dialog').close();
-$('chart-dialog').addEventListener('close',()=>$('chart-expanded').replaceChildren());
-
-
 </script></body></html>
