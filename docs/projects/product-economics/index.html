@@ -219,12 +219,12 @@ body:has(.chart-dialog[open]){overflow:hidden}
 .raw-total .mobile-label,.raw-total .raw-average,.raw-total .raw-percent-total{display:none}
 .mode-percent .raw-total .raw-percent-total{display:contents}
 @media screen and (max-width:850px){
- .raw-total,.mode-percent .raw-total{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+ .raw-total,.mode-percent .raw-total{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .raw-total-label,.mode-percent .raw-total-label{grid-column:1 / -1}
  .raw-total .raw-total-cell,.mode-percent .raw-total .raw-percent-total{display:flex;flex-direction:column;min-width:0}
  .raw-total .raw-percent-total{display:none}
  .mode-percent .raw-total .raw-percent-total{grid-column:1;grid-row:3}
- .raw-total .mobile-label{display:block;color:#536762;font-size:clamp(10px,2.7vw,12px);line-height:1.2;margin-bottom:3px}
+ .raw-total .mobile-label{display:block;min-height:2.4em;color:#536762;font-size:clamp(10px,2.7vw,12px);line-height:1.2;margin-bottom:3px}
  .raw-total .raw-total-spacer{display:none}
  .raw-total output,.mode-percent .raw-total output{width:100%;font-size:clamp(11px,3.3vw,16px);overflow-wrap:anywhere;justify-content:flex-start}
  .table-wrap table{display:table;width:100%;border-collapse:collapse;font-size:clamp(11px,3.15vw,15px)}
@@ -253,7 +253,7 @@ body:has(.chart-dialog[open]){overflow:hidden}
   <div class="raw-total-cell"><span class="mobile-label">Сумма, ₽/кг</span><output id="raw-total" aria-label="Итоговая стоимость сырья">0 ₽</output></div>
   <span class="raw-total-spacer" aria-hidden="true"></span>
  </div><button class="raw-add" id="add-raw" type="button">+ Добавить сырьё</button></section><section class="card"><h2>Переменные расходы</h2><div class="pct-expense-heading"><span>Доля от цены, %</span></div><div id="variable"></div><div id="extra-rows"></div><div class="expense-total"><span>Итого переменные расходы</span><span id="expense-total-unit" aria-label="Единица итога">₽/кг</span><output id="expense-total-percent" aria-label="Доля переменных расходов от цены"></output><output id="expense-total-amount" aria-label="Переменные расходы на килограмм"></output></div><button class="raw-add" id="add-extra" type="button">+ Добавить расход</button></section><section class="card"><h2>Общепроизводственные расходы</h2><div class="pct-expense-heading"><span>Доля от цены, %</span></div><div id="semi"></div></section></div>
-<div><section class="card"><h2>Расчёт</h2><p id="validation" class="small validation" role="alert"></p><p id="loss-warning" class="small validation" role="status"></p><p id="storage-warning" class="small validation" role="status"></p><p id="print-volume" class="small"></p><div class="table-wrap"><table><thead><tr><th>Показатель</th><th>На 1 кг</th><th>На объём</th><th>Доля, %</th></tr></thead><tbody id="table"></tbody></table></div><p class="small">Объём производства равен объёму продаж.</p><div class="waterfall"><h3 id="chart-heading">Структура результата на объём</h3><div class="chart-units no-print" role="group" aria-label="Единицы диаграммы"><button type="button" data-chart-unit="kg" aria-pressed="false">На 1 кг</button><button type="button" data-chart-unit="volume" aria-pressed="true">На объём</button><button type="button" class="chart-zoom" id="chart-zoom" aria-label="Увеличить диаграмму" aria-haspopup="dialog" aria-controls="chart-dialog" hidden><span>Увеличить ↗</span></button></div><p class="wf-note" id="chart-note">тыс. ₽; расходы показаны со знаком минус</p><div class="chart-preview"><div id="waterfall" role="img" aria-label="Водопадная диаграмма результата на объём"></div></div></div></section><section class="card no-print"><h2>Сохранение и отправка</h2><div class="actions"><button class="primary" id="save">Сохранить на устройстве</button><button id="clear-values">Очистить значения</button><button id="load">Восстановить</button><button id="share">Поделиться итогом</button><button id="reset">Очистить форму</button><button id="pdf">Печать / PDF</button></div><p id="status" class="status" role="status" aria-live="polite"></p><p class="small">Значения и добавленные строки автоматически сохраняются в этом браузере. При открытии и очистке объём продаж устанавливается равным 1 000 кг. «Очистить значения» сохраняет строки, «Очистить форму» удаляет добавленные строки. Кнопка «Восстановить» возвращает расчёт до очистки. Кнопка «Сохранить» скачивает файл данных; для PDF используйте меню печати. Очистка данных браузера может удалить сохранённый расчёт.</p></section></div></div></main>
+<div><section class="card"><h2>Расчёт</h2><p id="validation" class="small validation" role="alert"></p><p id="loss-warning" class="small validation" role="status"></p><p id="storage-warning" class="small validation" role="status"></p><p id="print-volume" class="small"></p><div class="table-wrap"><table><thead><tr><th>Показатель</th><th>На 1 кг</th><th>На объём</th><th>Доля, %</th></tr></thead><tbody id="table"></tbody></table></div><p class="small">Объём производства равен объёму продаж.</p><div class="waterfall"><h3 id="chart-heading">Структура результата на объём</h3><div class="chart-units no-print" role="group" aria-label="Единицы диаграммы"><button type="button" data-chart-unit="kg" aria-pressed="false">На 1 кг</button><button type="button" data-chart-unit="volume" aria-pressed="true">На объём</button><button type="button" class="chart-zoom" id="chart-zoom" aria-label="Увеличить диаграмму" aria-haspopup="dialog" aria-controls="chart-dialog" hidden><span>Увеличить ↗</span></button></div><p class="wf-note" id="chart-note">тыс. ₽; расходы показаны со знаком минус</p><div class="chart-preview"><div id="waterfall" role="img" aria-label="Водопадная диаграмма результата на объём"></div></div></div></section><section class="card no-print"><h2>Сохранение и отправка</h2><div class="actions"><button class="primary" id="save">Сохранить на устройстве</button><button id="clear-values">Очистить значения</button><button id="load">Восстановить</button><button id="share">Поделиться итогом</button><button id="reset">Очистить форму</button><button id="pdf">Печать / PDF</button></div><p id="status" class="status" role="status" aria-live="polite"></p><p class="small">Значения и добавленные строки автоматически сохраняются в этом браузере. При открытии и очистке объём продаж устанавливается равным 1 000 кг. «Очистить значения» сохраняет строки, «Очистить форму» удаляет добавленные строки. Кнопка «Восстановить» возвращает расчёт до очистки. Кнопка «Сохранить на устройстве» скачивает таблицу расчёта и диаграмму в одном изображении PNG. Для PDF используйте «Печать / PDF». Очистка данных браузера может удалить сохранённый расчёт.</p></section></div></div></main>
 <dialog id="chart-dialog" class="chart-dialog waterfall no-print" aria-label="Диаграмма результата на объём">
   <header>
     <h2 id="chart-dialog-heading">Структура результата на объём</h2>
@@ -429,7 +429,104 @@ function snapshot(){return {...Object.fromEntries(definitions.map(d=>[d.id,{valu
 function restore(data){if(data.price)$('price').value=data.price.value;if(data.volume)$('volume').value=data.volume.value;$('product-name').value=data.productName||'';setMode(data.mode==='percent'?'percent':'numbers');for(const d of definitions.filter(x=>x.unit))setPercent($(d.id).closest('.field'),data.percentCosts?.[d.id]||0);$('extra-rows').innerHTML='';if(Array.isArray(data.extraRows))data.extraRows.forEach(addExtra);else if(data.other&&Number(data.other.value)!==0)addExtra({name:'Прочие переменные из прежнего расчёта',value:data.other.value,unit:data.other.unit});$('raw-rows').innerHTML='';if(Array.isArray(data.rawRows)){restoreRawRows(data.rawRows).forEach(addRaw)}else if(data.raw){let v=Number(data.raw.value)||0;if(data.raw.unit==='total')v=(Number(data.volume?.value)>0)?v/Number(data.volume.value):0;restoreRawRows([{name:'Сырьё из прежнего расчёта',price:v,share:1}]).forEach(addRaw)}else initialRaw().forEach(addRaw);definitions.forEach(d=>{if(data[d.id]){$(d.id).value=data[d.id].value;if(d.unit)$(d.id+'-unit').value=data[d.id].unit||'kg';$(d.id).dispatchEvent(new Event('input'));if(d.unit){formatShare($(d.id));const row=$(d.id).closest('.field');if(data[d.id].pendingPercent)row.dataset.pendingPercent=data[d.id].pendingPercent;else delete row.dataset.pendingPercent}}});render()}
 let lastBeforeClear=null,latestInMemory=null;
 function showRestored(data){restore(data);$('status').textContent=Number(data.semiother?.value)?'Расчёт восстановлен. Удалённое поле «Прочие условно-постоянные» больше не учитывается; проверьте ОПР.':'Расчёт восстановлен.'}
-$('save').onclick=()=>{try{const data=snapshot(),blob=new Blob([JSON.stringify({format:'economics-calculator',version:1,data},null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='raschet-ekonomika-biznesa.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);try{localStorage.setItem('sausage-calculator-v1',JSON.stringify(data))}catch(e){}$('status').textContent='Файл расчёта отправлен в загрузки. Проверьте папку «Загрузки» или уведомление браузера.'}catch(e){$('status').textContent='Не удалось создать файл. Проверьте, разрешены ли загрузки в браузере.'}};
+async function chartImage(svg){
+ const copy=svg.cloneNode(true);
+ const {width,height}=svg.viewBox.baseVal;
+ copy.setAttribute('width',width);
+ copy.setAttribute('height',height);
+ const style=document.createElementNS(svg.namespaceURI,'style');
+ style.textContent=`
+  text{font-family:system-ui,sans-serif;font-weight:700;fill:#000}
+  .negative-number{fill:#c32b2b;paint-order:stroke;stroke:#fff;stroke-width:2px;stroke-linejoin:round}
+  .axis{stroke:#82978c}
+  .gridline{stroke:#e6ede8}
+  .connector{stroke:#8da198;stroke-dasharray:3 3}
+ `;
+ copy.prepend(style);
+ const source=new XMLSerializer().serializeToString(copy);
+ const image=new Image();
+ image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);
+ await image.decode();
+ return image;
+}
+async function createReport(){
+ const svg=$('waterfall').querySelector('svg');
+ if(!svg)return null;
+ const rows=[...$('table').closest('table').rows].map(row=>({
+  cells:[...row.cells].map(cell=>cell.textContent),
+  negative:row.classList.contains('negative')
+ }));
+ const description=[$('print-name').textContent,$('print-volume').textContent];
+ const warning=$('loss-warning').textContent;
+ const heading=$('chart-heading').textContent;
+ const note=$('chart-note').textContent;
+ const chart=await chartImage(svg);
+ const width=760,padding=28,content=width-2*padding;
+ const tableY=warning?151:126,rowHeight=35;
+ const chartY=tableY+rows.length*rowHeight+79;
+ const chartHeight=content*chart.height/chart.width;
+ const height=Math.ceil(chartY+chartHeight+padding);
+ const canvas=document.createElement('canvas');
+ canvas.width=width*2;
+ canvas.height=height*2;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('Canvas unavailable');
+ ctx.scale(2,2);
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,width,height);
+ ctx.textBaseline='middle';
+ const write=(text,x,y,{size=16,bold=false,color='#1b2826',align='left',max=content}={})=>{
+  ctx.font=`${bold?700:400} ${size}px system-ui,sans-serif`;
+  ctx.fillStyle=color;
+  ctx.textAlign=align;
+  ctx.fillText(text,x,y,max);
+ };
+ write('Экономика продукта',padding,38,{size:27,bold:true});
+ description.forEach((text,index)=>write(text,padding,74+22*index));
+ if(warning)write(warning,padding,122,{size:14,bold:true,color:'#a52b2b'});
+ const ends=[padding,465,611,width-padding];
+ rows.forEach(({cells,negative},index)=>{
+  const y=tableY+index*rowHeight;
+  ctx.fillStyle=index===0?'#eef0ef':index%2===0?'#f7f9f8':'#fff';
+  ctx.fillRect(padding-8,y,content+16,rowHeight);
+  cells.forEach((text,column)=>{
+   const max=column===0?300:column===1?116:column===2?136:105;
+   write(text,ends[column],y+rowHeight/2,{size:15,bold:index===0,color:negative?'#a52b2b':'#1b2826',align:column===0?'left':'right',max});
+  });
+ });
+ write(heading,padding,chartY-53,{size:19,bold:true});
+ write(note,padding,chartY-28,{size:13});
+ ctx.drawImage(chart,padding,chartY,content,chartHeight);
+ return new Promise((resolve,reject)=>{
+  canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG unavailable')),'image/png');
+ });
+}
+$('save').onclick=async()=>{
+ const button=$('save');
+ button.disabled=true;
+ try{
+  render();
+  const report=await createReport();
+  if(!report){
+   $('status').textContent='Проверьте введённые значения перед сохранением.';
+   return;
+  }
+  const url=URL.createObjectURL(report);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='raschet-ekonomika-produkta.png';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  persistLatest();
+  $('status').textContent='Таблица и диаграмма отправлены в загрузки одним изображением PNG.';
+ }catch(e){
+  $('status').textContent='Не удалось сохранить изображение расчёта. Воспользуйтесь «Печать / PDF».';
+ }finally{
+  button.disabled=false;
+ }
+};
 $('load').onclick=()=>{let savedBackup=null,savedLatest=null;try{const backup=localStorage.getItem('sausage-calculator-before-clear'),latest=localStorage.getItem('sausage-calculator-v1');if(backup)savedBackup=JSON.parse(backup);if(latest)savedLatest=JSON.parse(latest)}catch(e){}const backup=lastBeforeClear||savedBackup,data=backup||savedLatest||latestInMemory;if(!data){$('status').textContent='Сохранённый расчёт не найден. Сначала введите значения или сохраните расчёт.';return}try{const same=!backup&&JSON.stringify(snapshot())===JSON.stringify(data);showRestored(data);latestInMemory=snapshot();if(backup){lastBeforeClear=null;try{localStorage.removeItem('sausage-calculator-before-clear')}catch(e){}}try{localStorage.setItem('sausage-calculator-v1',JSON.stringify(latestInMemory))}catch(e){$('storage-warning').textContent='Расчёт восстановлен на этой странице, но браузер не разрешает сохранить его для следующего открытия.'}if(same)$('status').textContent='На экране уже показаны последние сохранённые значения.'}catch(e){$('status').textContent='Не удалось восстановить расчёт: сохранённые данные повреждены или несовместимы.'}};
 $('clear-values').onclick=()=>{lastBeforeClear=snapshot();try{localStorage.setItem('sausage-calculator-before-clear',JSON.stringify(lastBeforeClear))}catch(e){}$('status').textContent='Значения очищены. Чтобы вернуть расчёт, нажмите «Восстановить».';$('product-name').value='';document.querySelectorAll('[data-pending-percent],[data-pending-amount]').forEach(row=>{delete row.dataset.pendingPercent;delete row.dataset.pendingAmount});document.querySelectorAll('input[type=number]').forEach(input=>{input.value=input.id==='volume'?'1000':'0';input.dispatchEvent(new Event('input'));if(input.closest('#raw-rows,#variable,#extra-rows,#semi'))formatShare(input)});render();persistLatest()};
 $('reset').onclick=()=>{lastBeforeClear=snapshot();try{localStorage.setItem('sausage-calculator-before-clear',JSON.stringify(lastBeforeClear))}catch(e){}$('status').textContent='Расчёт очищен. Чтобы вернуть его, нажмите «Восстановить».';$('product-name').value='';setMode('numbers');for(const d of definitions.filter(x=>x.unit)){const row=$(d.id).closest('.field');delete row.dataset.pendingPercent;setPercent(row,0)}$('extra-rows').innerHTML='';$('raw-rows').innerHTML='';initialRaw().forEach(addRaw);definitions.forEach(d=>{$(d.id).value=d.id==='volume'?1000:0;if(d.unit)$(d.id+'-unit').value='kg';$(d.id).dispatchEvent(new Event('input'));if(d.unit)formatShare($(d.id))});render()};$('pdf').onclick=()=>window.print();$('share').onclick=async()=>{const c=calc();if(c.invalid){$('status').textContent='Проверьте введённые значения перед отправкой.';return}const text=`Экономика продукта\nНаименование: ${$('product-name').value.trim()||'—'}\nЦена: ${money(c.price)}/кг\nОбъём: ${fmt(c.volume)} кг\nВклад на покрытие (1): ${money(c.margin)}/кг; ${money(c.margin*c.volume)} на объём\nВклад на покрытие (2): ${money(c.result)}/кг; ${money(c.result*c.volume)} на объём\nВсе цены и расходы с НДС; НДС отдельно не рассчитывается.`;try{if(navigator.share){await navigator.share({title:'Экономика продукта',text});$('status').textContent='Открыто меню отправки.'}else if(navigator.clipboard){await navigator.clipboard.writeText(text);$('status').textContent='Итог скопирован.'}else{window.prompt('Скопируйте итог расчёта:',text)}}catch(e){if(e.name!=='AbortError')window.prompt('Скопируйте итог расчёта:',text)}};initialRaw().forEach(addRaw);render();
@@ -518,7 +615,7 @@ document.addEventListener('pointerdown',event=>{
   const min=Number(range.min),max=Number(range.max),travel=bounds.width-20;
   if(travel<=0||min>=max)continue;
   const center=bounds.left+10+travel*(Number(range.value)-min)/(max-min);
-  if(Math.abs(event.clientX-center)>11)continue;
+  if(Math.abs(event.clientX-center)>13)continue;
   event.preventDefault();
   range.setPointerCapture(event.pointerId);
   sliderDrag={range,id:event.pointerId,x:event.clientX,y:event.clientY,value:Number(range.value),scale:(max-min)/travel,moving:false};
@@ -531,7 +628,7 @@ document.addEventListener('pointermove',event=>{
  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
  if(!drag.moving){
   if(Math.abs(dy)>4&&Math.abs(dy)>Math.abs(dx)){sliderDrag=null;return}
-  if(Math.abs(dx)<4)return;
+  if(Math.abs(dx)<1||Math.abs(dx)<=Math.abs(dy))return;
   drag.moving=true;
  }
  const previous=drag.range.value;
