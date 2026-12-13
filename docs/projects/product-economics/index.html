@@ -245,7 +245,11 @@ body:has(.chart-dialog[open]){overflow:hidden}
 .table-wrap{container-type:inline-size}
 .table-wrap tbody th{font-weight:400;white-space:nowrap}
 .table-label-short{display:none}
-.chart-sales{border-top:1px solid #edf1ed}
+.chart-sales{display:none;border-top:1px solid #edf1ed}
+@media screen and (pointer:coarse),screen and (pointer:none) and (max-width:850px){
+ .chart-sales{display:block}
+ .chart-sales .top label,.chart-sales .top input[type=number]{font-size:13px;font-weight:700}
+}
 @media screen{
  @container (max-width:520px){
   .table-wrap table{font-size:clamp(10.5px,3.8cqi,14px)}
