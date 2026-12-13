@@ -38,15 +38,14 @@ main{max-width:1280px;padding:16px}h1{font-size:27px}h2{font-size:18px;margin-bo
 
 .pct-line{flex-wrap:wrap}.pct-line .pct-amount{display:inline;margin:0 0 0 4px;white-space:nowrap}.raw-row .pct-line label{font-size:0}.raw-row .pct-line .pct-input{font-size:16px}.raw-row .pct-amount{display:none}.raw-row .pct-line{flex-wrap:nowrap}.raw-row .pct-line label{min-width:0;flex:1}
 
-.raw-percent-heading,#raw-percent-total,.raw-share-result{display:none}.mode-percent .raw-percent-heading,.mode-percent #raw-percent-total{display:flex}.mode-percent .raw-share-box{display:block}.mode-percent .raw-share-box .raw-share,.mode-percent .raw-share-box .raw-share-range{display:none}.mode-percent .raw-share-box .raw-share-result{display:block;border:1px solid #aebfb4;border-radius:6px;min-height:34px;padding:6px;font-size:16px;text-align:left;background:#fff}.mode-percent #raw-percent-total{justify-content:flex-start}
-@media(min-width:851px){.mode-percent .raw-head,.mode-percent .raw-row,.mode-percent .raw-total{grid-template-columns:minmax(90px,1.3fr) minmax(75px,1fr) minmax(80px,1fr) minmax(75px,.8fr) minmax(90px,1fr) 24px}.mode-percent .raw-row>.raw-name{grid-column:1}.mode-percent .raw-row>.raw-price-box{grid-column:2}.mode-percent .raw-row>.pct-widget{grid-column:3}.mode-percent .raw-row>.raw-share-box{grid-column:4;grid-row:1}.mode-percent .raw-row>.raw-sum-box{grid-column:5}.mode-percent .raw-row>.raw-remove{grid-column:6}.mode-percent .raw-total-label{grid-column:1 / 3}.mode-percent #raw-percent-total{grid-column:3}.mode-percent #raw-weight{grid-column:4}.mode-percent #raw-total{grid-column:5}}
+.raw-percent-heading,.raw-share-result{display:none}.mode-percent .raw-percent-heading{display:flex}.mode-percent .raw-share-box{display:block}.mode-percent .raw-share-box .raw-share,.mode-percent .raw-share-box .raw-share-range{display:none}.mode-percent .raw-share-box .raw-share-result{display:block;border:1px solid #aebfb4;border-radius:6px;min-height:34px;padding:6px;font-size:16px;text-align:left;background:#fff}
+@media(min-width:851px){.mode-percent .raw-head,.mode-percent .raw-row,.mode-percent .raw-total{grid-template-columns:minmax(90px,1.3fr) minmax(75px,1fr) minmax(80px,1fr) minmax(75px,.8fr) minmax(90px,1fr) 24px}.mode-percent .raw-row>.raw-name{grid-column:1}.mode-percent .raw-row>.raw-price-box{grid-column:2}.mode-percent .raw-row>.pct-widget{grid-column:3}.mode-percent .raw-row>.raw-share-box{grid-column:4;grid-row:1}.mode-percent .raw-row>.raw-sum-box{grid-column:5}.mode-percent .raw-row>.raw-remove{grid-column:6}.mode-percent .raw-total-label{grid-column:1 / 3}.mode-percent .raw-total-spacer{grid-column:6}.mode-percent #raw-weight{grid-column:4}.mode-percent #raw-total{grid-column:5}}
 @media(max-width:850px){.mode-percent .raw-row>.raw-share-box{grid-column:1;grid-row:3}.mode-percent .raw-row>.raw-sum-box{grid-column:2 / 4;grid-row:3}.mode-percent .raw-total{grid-template-columns:repeat(3,minmax(0,1fr))}.mode-percent .raw-total-label{grid-column:1 / -1}.mode-percent .raw-total output{font-size:clamp(11px,3vw,16px)}}
 
 .raw-price-result{display:none}.mode-percent .raw-price-box .raw-price,.mode-percent .raw-price-box .raw-price-range,.mode-percent .raw-share-box .raw-share-result{display:none}.mode-percent .raw-share-box .raw-share,.mode-percent .raw-share-box .raw-share-range{display:block}.mode-percent .raw-price-box .raw-price-result{display:block;width:100%;min-height:34px;padding:6px;border:1px solid #aebfb4;border-radius:6px;background:#fff;font-size:16px;text-align:left}
 
-/* Процент в сырье: бегунок и итог точно по ширине числового поля. */
+/* Бегунок доли в сырье по ширине числового поля. */
 .mode-percent .raw-row>.pct-widget>.pct-range{width:calc(100% - 19px);display:block;margin-left:0;margin-right:0}
-.mode-percent #raw-percent-total{width:calc(100% - 19px)}
 /* Добавленная статья располагается так же, как остальные расходы. */
 .mode-percent .extra-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 14px max-content 24px;column-gap:5px;row-gap:2px;align-items:center}
 .mode-percent .extra-row>.extra-top,.mode-percent .extra-row>.pct-widget,.mode-percent .extra-row .pct-line{display:contents}
@@ -83,7 +82,7 @@ body:not(.mode-percent) #variable .field>input[type=range],body:not(.mode-percen
 @media(max-width:500px){body:not(.mode-percent) #variable .field>input[type=range],body:not(.mode-percent) #semi .field>input[type=range],body:not(.mode-percent) #extra-rows .extra-range{width:calc(100% - 26px)}}
 
 .pct-expense-heading{display:none}.mode-percent .pct-expense-heading{display:grid;grid-template-columns:minmax(0,1fr) 90px 14px 100px 24px;column-gap:5px;font-size:12px;font-weight:650;color:#536762}.pct-expense-heading span{grid-column:2 / 5}@media(max-width:400px){.mode-percent .pct-expense-heading{grid-template-columns:minmax(0,1fr) 72px 12px 82px 20px;column-gap:3px}}
-.mode-percent .raw-row>.pct-widget>.pct-range,.mode-percent #raw-percent-total{width:100%}
+.mode-percent .raw-row>.pct-widget>.pct-range{width:100%}
 
 .expense-total{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:stretch;margin-top:10px;font-weight:700}.expense-total span,.expense-total output{display:flex;align-items:center;min-height:34px;padding:6px;border:1px solid #aebfb4;border-radius:6px}.expense-total output{white-space:nowrap;justify-content:flex-end}@media(max-width:500px){.expense-total{grid-template-columns:minmax(0,1fr) auto;gap:5px}.expense-total span{grid-column:1 / -1}.expense-total output{justify-content:flex-start}}
 .expense-average{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}.expense-average output{white-space:nowrap;font-weight:650}
@@ -216,14 +215,12 @@ body:has(.chart-dialog[open]){overflow:hidden}
 
 .mode-percent .field>.pct-widget>.help{grid-column:-2;grid-row:1;justify-self:end;align-self:start}
 .raw-total-cell{display:contents}
-.raw-total .mobile-label,.raw-total .raw-average,.raw-total .raw-percent-total{display:none}
-.mode-percent .raw-total .raw-percent-total{display:contents}
+.raw-total .mobile-label,.raw-total .raw-average{display:none}
+.pct-input[aria-invalid="true"]{border-color:#a52b2b}
 @media screen and (max-width:850px){
  .raw-total,.mode-percent .raw-total{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  .raw-total-label,.mode-percent .raw-total-label{grid-column:1 / -1}
- .raw-total .raw-total-cell,.mode-percent .raw-total .raw-percent-total{display:flex;flex-direction:column;min-width:0}
- .raw-total .raw-percent-total{display:none}
- .mode-percent .raw-total .raw-percent-total{grid-column:1;grid-row:3}
+ .raw-total .raw-total-cell{display:flex;flex-direction:column;min-width:0}
  .raw-total .mobile-label{display:block;min-height:2.4em;color:#536762;font-size:clamp(10px,2.7vw,12px);line-height:1.2;margin-bottom:3px}
  .raw-total .raw-total-spacer{display:none}
  .raw-total output,.mode-percent .raw-total output{width:100%;font-size:clamp(11px,3.3vw,16px);overflow-wrap:anywhere;justify-content:flex-start}
@@ -248,7 +245,6 @@ body:has(.chart-dialog[open]){overflow:hidden}
 <div class="mode-picker no-print" role="radiogroup" aria-label="Режим расчёта"><label><input type="radio" name="calculation-mode" value="numbers" checked> Расчёт по цифрам</label><label><input type="radio" name="calculation-mode" value="percent"> Расчёт по долям</label></div><p id="mode-warning" class="small validation no-print" role="alert"></p><p id="mode-note" class="mode-note no-print" hidden>Доля каждой статьи задаётся в процентах от цены продажи 1 кг. Цена сырья рассчитывается по сумме и весу; при нулевом весе она не определяется.</p><div class="grid"><div class="no-print"><section class="card"><div class="product-name"><label for="product-name">Наименование</label><input id="product-name" type="text" placeholder="Наименование продукта" autocomplete="off"></div><h2>Продажи</h2><div id="sales"></div></section><section class="card"><h2>Сырьё и ингредиенты</h2><p class="small">Вклад — кг сырья на 1 кг готового изделия. Например, 0,45 кг говядины по 400 ₽/кг = 180 ₽ на 1 кг изделия.</p><div class="raw-head"><span>Наименование</span><span>Цена, ₽/кг сырья</span><span class="raw-percent-heading">Доля от цены, %</span><span>Вклад, кг/кг изделия</span><span>Сумма, ₽/кг</span><span></span></div><div id="raw-rows"></div><div class="raw-total">
   <span class="raw-total-label">Итого сырьё на 1 кг</span>
   <div class="raw-total-cell raw-average"><span class="mobile-label">Цена, ₽/кг сырья</span><output id="raw-average" aria-label="Средняя цена сырья за кг">—</output></div>
-  <div class="raw-total-cell raw-percent-total"><span class="mobile-label">Доля от цены, %</span><output id="raw-percent-total" aria-label="Итоговая доля сырья, процент">0,00</output></div>
   <div class="raw-total-cell"><span class="mobile-label">Вклад, кг/кг изделия</span><output id="raw-weight" aria-label="Итоговый вес сырья">0 кг</output></div>
   <div class="raw-total-cell"><span class="mobile-label">Сумма, ₽/кг</span><output id="raw-total" aria-label="Итоговая стоимость сырья">0 ₽</output></div>
   <span class="raw-total-spacer" aria-hidden="true"></span>
@@ -276,9 +272,54 @@ const $=id=>document.getElementById(id), num=id=>weightValue($(id)), fmt=n=>new 
 function isPercent(){return document.body.classList.contains('mode-percent')}
 function setMode(mode){document.body.classList.toggle('mode-percent',mode==='percent');document.querySelectorAll('input[name=calculation-mode]').forEach(x=>x.checked=x.value===mode);$('mode-note').hidden=mode!=='percent'}
 function percentValue(row){const input=row.querySelector('.pct-input');return Number(input.dataset.precise??input.value)||0}
-function setPercent(row,n){const i=row.querySelector('.pct-input'),r=row.querySelector('.pct-range');i.dataset.precise=String(n);i.value=Number(n).toFixed(2);r.max=Math.max(100,Math.ceil(n*1.25));r.value=n;syncNumberStep(i)}
-function setupPercent(row,label,value=0){const box=document.createElement('div');box.className='pct-widget';box.innerHTML=`<div class="pct-line"><label><span class="pct-name">${label}:</span> <input class="pct-input" type="number" min="0" step="any" inputmode="decimal" aria-label="${label}, процент от цены"></label><output class="pct-amount"></output></div><input class="pct-range" type="range" min="0" max="100" step="0.1" aria-label="${label}, бегунок процентов">`;row.append(box);setPercent(row,value||0);const i=box.querySelector('.pct-input'),r=box.querySelector('.pct-range');i.addEventListener('input',()=>{delete row.dataset.pendingPercent;delete row.dataset.pendingAmount;i.dataset.precise=i.value;r.max=Math.max(100,Math.ceil((Number(i.value)||0)*1.25));r.value=Math.max(0,Number(i.value)||0);render()});r.addEventListener('input',()=>{delete row.dataset.pendingPercent;delete row.dataset.pendingAmount;i.dataset.precise=r.value;formatShare(i);render()})}
-function updatePercentOutputs(){if(!isPercent())return;document.querySelectorAll('.pct-widget').forEach(box=>{const amount=num('price')*percentValue(box)/100;box.querySelector('.pct-amount').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)+' ₽/кг'})}
+function limitPercent(value){return Math.max(0,Math.min(100,value))}
+function setPercent(row,value){
+ const input=row.querySelector('.pct-input'),range=row.querySelector('.pct-range');
+ const overflow=value>100+1e-10;
+ const bounded=limitPercent(value);
+ // Retain converted and previously saved values so switching back preserves the amount.
+ input.dataset.precise=String(overflow?value:bounded);
+ if(overflow)input.setAttribute('aria-invalid','true');
+ else input.removeAttribute('aria-invalid');
+ input.value=bounded.toFixed(2);
+ range.value=bounded;
+ syncNumberStep(input);
+}
+function setupPercent(row,label,value=0){
+ const box=document.createElement('div');
+ box.className='pct-widget';
+ box.innerHTML=`<div class="pct-line"><label><span class="pct-name">${label}:</span> <input class="pct-input" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="${label}, процент от цены"></label><output class="pct-amount"></output></div><input class="pct-range" type="range" min="0" max="100" step="0.1" aria-label="${label}, бегунок процентов">`;
+ row.append(box);
+ setPercent(row,value||0);
+ const input=box.querySelector('.pct-input'),range=box.querySelector('.pct-range');
+ const clearPending=()=>{
+  delete row.dataset.pendingPercent;
+  delete row.dataset.pendingAmount;
+ };
+ input.addEventListener('input',()=>{
+  clearPending();
+  input.removeAttribute('aria-invalid');
+  const value=Number(input.value);
+  const bounded=limitPercent(value);
+  if(value!==bounded)input.value=bounded.toFixed(2);
+  input.dataset.precise=input.value;
+  range.value=bounded;
+  render();
+ });
+ range.addEventListener('input',()=>{
+  clearPending();
+  setPercent(row,Number(range.value));
+  render();
+ });
+}
+function updatePercentOutputs(){
+ if(!isPercent())return;
+ document.querySelectorAll('.pct-widget').forEach(box=>{
+  const invalid=box.querySelector('.pct-input').getAttribute('aria-invalid')==='true';
+  const amount=num('price')*percentValue(box)/100;
+  box.querySelector('.pct-amount').textContent=invalid?'—':formatTwo.format(amount)+' ₽/кг';
+ });
+}
 function expenseRows(){
  return [
   ...definitions.filter(d=>d.unit).map(d=>({row:$(d.id).closest('.field'),input:$(d.id),unit:$(d.id+'-unit')})),
@@ -389,12 +430,12 @@ function addRaw(data={name:'',price:0,share:0}){const row=document.createElement
 function weightValue(input){return Number(input.dataset.precise??input.value)||0}
 function formatShare(input){input.value=weightValue(input).toFixed(2);syncNumberStep(input)}
 function rawData(){return [...document.querySelectorAll('.raw-row')].map(row=>({name:row.querySelector('.raw-name-input').value,fixed:row.querySelector('.raw-name-input').readOnly,pendingAmount:row.dataset.pendingAmount,pendingPercent:row.dataset.pendingPercent,price:weightValue(row.querySelector('.raw-price')),share:weightValue(row.querySelector('.raw-share')),percent:percentValue(row)}))}
-function rawCost(){let total=0,weight=0,percentTotal=0;document.querySelectorAll('.raw-row').forEach(row=>{let price=weightValue(row.querySelector('.raw-price')),share=weightValue(row.querySelector('.raw-share'));let cost=isPercent()?num('price')*Math.max(0,percentValue(row))/100:Math.max(0,price)*Math.max(0,share);weight+=Math.max(0,share);percentTotal+=percentValue(row);const derivedPrice=share>0?cost/share:null;row.querySelector('.raw-price-result').textContent=derivedPrice===null?'—':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(derivedPrice)+' ₽';total+=cost;row.querySelector('.raw-sum').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(cost)+' ₽'});$('raw-total').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(total)+' ₽';$('raw-percent-total').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(percentTotal)+' %';$('raw-weight').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(weight)+' кг';$('raw-average').textContent=weight>0?formatTwo.format(total/weight)+' ₽':'—';return total}
+function rawCost(){let total=0,weight=0,overflow=false;document.querySelectorAll('.raw-row').forEach(row=>{let price=weightValue(row.querySelector('.raw-price')),share=weightValue(row.querySelector('.raw-share'));let cost=isPercent()?num('price')*Math.max(0,percentValue(row))/100:Math.max(0,price)*Math.max(0,share);weight+=Math.max(0,share);const invalidShare=isPercent()&&row.querySelector('.pct-input').getAttribute('aria-invalid')==='true';overflow||=invalidShare;const derivedPrice=share>0?cost/share:null;row.querySelector('.raw-price-result').textContent=invalidShare||derivedPrice===null?'—':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(derivedPrice)+' ₽';total+=cost;row.querySelector('.raw-sum').textContent=invalidShare?'—':formatTwo.format(cost)+' ₽'});$('raw-total').textContent=overflow?'—':formatTwo.format(total)+' ₽';$('raw-weight').textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(weight)+' кг';$('raw-average').textContent=weight>0&&!overflow?formatTwo.format(total/weight)+' ₽':'—';return total}
 $('add-raw').onclick=()=>addRaw();
 function addExtra(data={name:'',value:0,unit:'kg'}){const row=document.createElement('div');row.className='extra-row';if(data.pendingPercent)row.dataset.pendingPercent=data.pendingPercent;row.innerHTML=`<div class="extra-top"><input class="extra-name" type="text" placeholder="Наименование расхода" aria-label="Наименование расхода"><select class="extra-unit" aria-label="Единица расхода"><option value="kg">₽/кг</option><option value="total">₽ на объём</option></select><input class="extra-value" type="number" min="0" step="any" inputmode="decimal" aria-label="Сумма расхода"><button class="extra-remove" type="button" aria-label="Удалить расход">×</button></div><input class="extra-range" type="range" min="0" max="300" step="1" aria-label="Бегунок расхода">`; $('extra-rows').append(row);const name=row.querySelector('.extra-name'),unit=row.querySelector('.extra-unit'),input=row.querySelector('.extra-value'),slider=row.querySelector('.extra-range');name.value=data.name;unit.value=data.unit||'kg';input.dataset.precise=String(data.value??0);formatShare(input);setupPercent(row,'Доля расхода',data.percent);const sync=()=>{slider.max=Math.max(300,(Number(input.value)||0)*1.25);slider.value=Math.max(0,Number(input.value)||0)};sync();input.addEventListener('input',()=>{input.dataset.precise=input.value;sync();render()});input.addEventListener('blur',()=>formatShare(input));slider.addEventListener('input',()=>{input.dataset.precise=slider.value;formatShare(input);render()});unit.addEventListener('change',render);row.querySelector('.extra-remove').onclick=()=>{row.remove();render()};render()}
 function extraData(){return [...document.querySelectorAll('.extra-row')].map(row=>({name:row.querySelector('.extra-name').value,pendingPercent:row.dataset.pendingPercent,value:weightValue(row.querySelector('.extra-value')),unit:row.querySelector('.extra-unit').value,percent:percentValue(row)}))}
 $('add-extra').onclick=()=>addExtra();
-function calc(){resolveConversions();const conversionWarning=isPercent()&&document.querySelector('[data-pending-percent="true"]')?'Для расчёта по долям укажите цену продажи и, если затраты заданы на объём, объём продаж больше нуля.':!isPercent()&&document.querySelector('.raw-row[data-pending-amount]')?'Укажите вклад больше нуля для сырья с ненулевой стоимостью. Цена сырья и итоги пересчитаются автоматически.':'';let volume=Math.max(0,num('volume')),price=Math.max(0,num('price'));let costs={};for(const d of definitions.filter(x=>x.unit)){const v=Math.max(0,num(d.id));costs[d.id]=isPercent()?price*percentValue($(d.id).closest('.field'))/100:($(d.id+'-unit').value==='total'?(volume>0?v/volume:(v===0?0:null)):v)}let raw=rawCost(),extras=extraData(),invalid=Boolean(conversionWarning)||Object.values(costs).some(v=>v===null)||definitions.some(d=>num(d.id)<0)||rawData().some(x=>x.price<0||x.share<0||x.share>1)||extras.some(x=>x.value<0||x.percent<0||(!isPercent()&&x.unit==='total'&&volume<=0&&x.value!==0))||[...document.querySelectorAll('.pct-input')].some(x=>Number(x.value)<0),variable=['pack','energy','labor','logistics'].reduce((s,k)=>s+(costs[k]||0),0)+extras.reduce((s,x)=>s+(isPercent()?price*Math.max(0,x.percent)/100:(x.unit==='total'?(volume>0?Math.max(0,x.value)/volume:0):Math.max(0,x.value))),0),semi=costs.opr||0;return {volume,price,raw,variable,semi,margin:price-raw-variable,result:price-raw-variable-semi,invalid,conversionWarning}}
+function calc(){resolveConversions();const overLimit=isPercent()&&document.querySelector('.pct-input[aria-invalid="true"]');const conversionWarning=overLimit?'Доля одной статьи превышает 100%. Укажите долю от 0 до 100% в выделенном поле.':isPercent()&&document.querySelector('[data-pending-percent="true"]')?'Для расчёта по долям укажите цену продажи и, если затраты заданы на объём, объём продаж больше нуля.':!isPercent()&&document.querySelector('.raw-row[data-pending-amount]')?'Укажите вклад больше нуля для сырья с ненулевой стоимостью. Цена сырья и итоги пересчитаются автоматически.':'';let volume=Math.max(0,num('volume')),price=Math.max(0,num('price'));let costs={};for(const d of definitions.filter(x=>x.unit)){const v=Math.max(0,num(d.id));costs[d.id]=isPercent()?price*percentValue($(d.id).closest('.field'))/100:($(d.id+'-unit').value==='total'?(volume>0?v/volume:(v===0?0:null)):v)}let raw=rawCost(),extras=extraData(),invalid=Boolean(conversionWarning)||Object.values(costs).some(v=>v===null)||definitions.some(d=>num(d.id)<0)||rawData().some(x=>x.price<0||x.share<0||x.share>1)||extras.some(x=>x.value<0||x.percent<0||(!isPercent()&&x.unit==='total'&&volume<=0&&x.value!==0))||[...document.querySelectorAll('.pct-input')].some(x=>Number(x.value)<0),variable=['pack','energy','labor','logistics'].reduce((s,k)=>s+(costs[k]||0),0)+extras.reduce((s,x)=>s+(isPercent()?price*Math.max(0,x.percent)/100:(x.unit==='total'?(volume>0?Math.max(0,x.value)/volume:0):Math.max(0,x.value))),0),semi=costs.opr||0;return {volume,price,raw,variable,semi,margin:price-raw-variable,result:price-raw-variable-semi,invalid,conversionWarning}}
 function render(){updateMobilePriceRanges();$('print-name').textContent='Наименование: '+($('product-name').value.trim()||'—');const c=calc();updatePercentOutputs();const none=c.invalid,value=n=>none?'—':compactScreen()?formatTwo.format(n)+' ₽':money(n),unitValue=n=>none?'—':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' ₽',pct=n=>none||c.price<=0||c.volume<=0?'—':(compactScreen()?formatTwo.format(n/c.price*100):fmt(n/c.price*100))+' %',row=(label,n)=>`<tr class="${!none&&n<0?'negative':''}"><td>${label}</td><td data-label="На 1 кг">${unitValue(n)}</td><td data-label="На объём">${value(n*c.volume)}</td><td data-label="Доля, %">${pct(n)}</td></tr>`;$('expense-total-amount').textContent=none?'—':isPercent()?unitValue(c.variable)+'/кг':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(c.variable);$('expense-total-percent').textContent=none||c.price<=0?'—':new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(c.variable/c.price*100)+' %';$('print-volume').textContent='Объём продаж: '+fmt(c.volume)+' кг';$('table').innerHTML=row('Цена / выручка',c.price)+row('Сырьё и ингредиенты',c.raw)+row('Переменные расходы',c.variable)+row('Вклад на покрытие (1)',c.margin)+row('Общепроизводственные расходы',c.semi)+row('Вклад на покрытие (2)',c.result);renderWaterfall(c);$('loss-warning').textContent=none?'':c.margin<0&&c.result<0?'Вклад на покрытие (1) отрицательный: выручка не покрывает расходы на сырьё и ингредиенты, переменные и общепроизводственные расходы.':c.margin<0?'Вклад на покрытие (1) отрицательный: выручка не покрывает сырьё и переменные расходы.':c.result<0?'Вклад на покрытие (1) не покрывает общепроизводственные расходы.':'';$('validation').textContent=c.conversionWarning|| (rawData().some(x=>x.share>1)?'Вклад одной строки сырья не может превышать 1 кг на 1 кг продукта.':none?'Проверьте ввод: отрицательные значения недопустимы; для расходов на объём укажите объём больше нуля.':'')}
 
 function renderWaterfall(c,size){
@@ -547,7 +588,11 @@ function handleEnter(event){
  const input=event.target;
  if(event.key!=='Enter'||!input.matches('input[type=number],input[type=text]')||input.disabled||input.readOnly||event.isComposing)return;
  event.preventDefault();
- if(input.matches('input[type=number]')&&input.value!==''&&Number.isFinite(Number(input.value))){input.value=Number(input.value).toFixed(2);syncNumberStep(input);render();persistLatest()}
+ if(input.matches('input[type=number]')&&input.value!==''&&Number.isFinite(Number(input.value))){
+  if(input.matches('.pct-input[aria-invalid="true"]'))input.dispatchEvent(new Event('input'));
+  input.value=Number(input.value).toFixed(2);
+  syncNumberStep(input);render();persistLatest();
+ }
  const fields=[...document.querySelectorAll('input[type=number],input[type=text]')].filter(el=>!el.disabled&&!el.readOnly&&el.getClientRects().length>0).map(el=>({el,rect:el.getBoundingClientRect()}));
  const current=fields.find(item=>item.el===input);if(!current)return;
  const a=current.rect,overlap=b=>Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>=Math.min(a.height,b.height)*0.5;
