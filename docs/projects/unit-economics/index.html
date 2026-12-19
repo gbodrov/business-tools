@@ -117,12 +117,16 @@ summary{cursor:pointer}
 .products td input[aria-invalid=true]{border-color:#a12929}
 #products-controls{margin:6px 0 0}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.actions button{font-size:.84rem;min-height:44px;line-height:1.2}
-.actions #load{white-space:nowrap;padding-inline:4px}
-.fixed-price{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.actions button{font-size:.86rem;min-height:44px;line-height:1.2;padding-inline:4px;-webkit-text-size-adjust:100%}
+.actions #load{white-space:nowrap}
+.waste-short{display:none}
+.products td output.fixed-price{display:inline-flex;align-items:center;justify-content:flex-end;width:100%;min-width:64px;max-width:106px;min-height:37px;padding:5px 8px;border:1px solid #aebfb4;border-radius:7px;background:#fff;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
 @media screen and (max-width:520px),screen and (pointer:coarse) and (max-width:900px){
- .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr)}
- .actions #load{font-size:clamp(10px,3vw,.84rem);-webkit-text-size-adjust:100%}
+ .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(100px,1.2fr)}
+ .actions button{font-size:.84rem;overflow-wrap:anywhere}
+ .waste-full{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .waste-short{display:inline;white-space:nowrap}
+ .products td output.fixed-price{min-width:0;max-width:none;min-height:30px;height:30px;padding:2px;font-size:clamp(.69rem,3.55vw,.9rem)}
 }
 .chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .chart-controls[hidden]{display:none}
@@ -401,7 +405,8 @@ function bindNumber(input,read,write,formatter=two){
 function createProduct(row){
  const tr=document.createElement('tr');
  tr.innerHTML='<th scope="row"><div class="product-title"><button type="button" class="row-handle">☰</button><span></span></div></th><td><span class="mobile-key">Выход, %</span><input type="text" data-max="100" inputmode="decimal"></td><td><span class="mobile-key">Выход, кг</span><output></output></td><td><span class="mobile-key">Цена, ₽/кг</span><input type="text" inputmode="decimal"></td><td><span class="mobile-key">Продажи, ₽</span><output></output></td>';
- tr.querySelector('.product-title span').textContent=row.name;
+ const productName=tr.querySelector('.product-title span');
+ productName.textContent=row.name;
  const handle=tr.querySelector('.row-handle');
  handle.setAttribute('aria-label','Переместить строку — '+row.name);
  handle.title='Перетащите строку вверх или вниз. С клавиатуры используйте стрелки ↑ и ↓.';
@@ -421,6 +426,13 @@ function createProduct(row){
  if(row.name===wasteProductName){
   row.waste=true;
   row.price=0;
+  productName.classList.add('waste-full');
+  const shortName=document.createElement('span');
+  shortName.className='waste-short';
+  shortName.textContent='Отх. б/в';
+  shortName.title=wasteProductName;
+  shortName.setAttribute('aria-hidden','true');
+  productName.after(shortName);
  }
  share.setAttribute('aria-label','Выход, % — '+row.name);
  price.setAttribute('aria-label','Цена, ₽/кг — '+row.name);
@@ -1096,27 +1108,6 @@ byId('load').onclick=()=>{
  }
  setStatus('Расчёт восстановлен.');
 };
-function reportText(c){
- const name=state.name.trim();
- const share=c.revenue>0?format(c.afterExpenses/c.revenue*100,one)+'%':'—';
- return ['Калькулятор юнит-экономики продукции',name,state.date,
-  'Выход — '+format(c.outputWeight,whole)+' кг',
-  'Выручка — '+format(c.revenue,whole)+' ₽',
-  'Доход после сырья — '+format(c.afterRaw,whole)+' ₽',
-  'Доход после расходов — '+format(c.afterExpenses,whole)+' ₽',
-  'Доход после расходов на 1 кг — '+(c.outputWeight>0?format(c.afterExpenses/c.outputWeight)+' ₽':'—'),
-  'Рентабельность продаж — '+share
- ].filter(Boolean).join('\n');
-}
-byId('share').onclick=async()=>{
- const title='Калькулятор юнит-экономики продукции';
- const text=reportText(calculate());
- try{
-  if(navigator.share){await navigator.share({title,text});setStatus('Итог передан в меню отправки.');return}
-  if(navigator.clipboard){await navigator.clipboard.writeText(text);setStatus('Итог скопирован.');return}
- }catch(error){if(error.name==='AbortError')return}
- window.prompt('Скопируйте итог расчёта',text);
-};
 async function reportImage(c){
  const raw=byId('raw-results').closest('section');
  const net=byId('net-results').closest('section');
@@ -1204,21 +1195,46 @@ async function reportImage(c){
   canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG unavailable')),'image/png');
  });
 }
+const reportFilename='raschet-yunit-ekonomiki.png';
+function downloadReport(blob){
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=reportFilename;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+byId('share').onclick=async()=>{
+ const button=byId('share');
+ button.disabled=true;
+ try{
+  const blob=await reportImage(calculate());
+  const file=new File([blob],reportFilename,{type:'image/png'});
+  const data={files:[file]};
+  if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
+   try{
+    await navigator.share({...data,title:'Калькулятор юнит-экономики продукции'});
+    setStatus('Отчёт PNG передан в меню отправки.');
+    return;
+   }catch(error){
+    if(error.name==='AbortError')return;
+   }
+  }
+  downloadReport(blob);
+  setStatus('Браузер не открыл меню отправки файла. Отчёт PNG скачан, его можно прикрепить к сообщению.');
+ }catch{
+  setStatus('Не удалось подготовить отчёт PNG. Используйте «Печать / PDF».');
+ }finally{button.disabled=false}
+};
 byId('save').onclick=async()=>{
  const button=byId('save');
  button.disabled=true;
  try{
   manualSave=structuredClone(state);
   storeSnapshot(savedKey,manualSave);
-  const blob=await reportImage(calculate());
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  link.href=url;
-  link.download='raschet-yunit-ekonomiki.png';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  downloadReport(await reportImage(calculate()));
   setStatus('Отчёт с таблицами и графиками скачан в PNG.');
  }catch{
   setStatus('Не удалось скачать PNG. Используйте «Печать / PDF».');
