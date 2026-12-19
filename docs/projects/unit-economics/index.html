@@ -115,7 +115,7 @@ summary{cursor:pointer}
 .products td input{font-variant-numeric:tabular-nums}
 .products .total{background:#edf5ef}
 .products td input[aria-invalid=true]{border-color:#a12929}
-#products-controls{margin:0 0 6px}
+#products-controls{margin:6px 0 0}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .actions button{font-size:.84rem;min-height:44px;line-height:1.2}
 .chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
@@ -151,6 +151,22 @@ summary{cursor:pointer}
  #print-meta{grid-column:1/-1}
  .layout>div:not(.inputs) .card{margin:0}
 }
+
+.flow-labels{margin-top:19px}
+.flow-percent{position:absolute;inset-inline:0;text-align:center;bottom:var(--base);transform:translateY(calc(100% + 2px));font-size:.67rem;line-height:1;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow-percent{font-size:clamp(.6rem,2.7vw,.67rem)}
+.flow-percent.inside{bottom:var(--middle);transform:translateY(50%);color:white}
+.flow-percent.is-negative:not(.inside){color:#a12929}
+.yield-alert{position:fixed;z-index:10;top:max(76px,env(safe-area-inset-top));right:clamp(8px,3vw,24px);width:min(360px,calc(100vw - 16px));padding:11px 42px 11px 12px;border:1px solid #e6a2a2;border-radius:9px;background:#fff2f1;color:#8e2222;box-shadow:0 4px 16px #39202028;font-size:.88rem}
+.yield-alert button{position:absolute;top:3px;right:4px;min-height:32px;padding:2px 9px;border:0;background:transparent;font-size:1.2rem;line-height:1}
+#print-sheet{display:none}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ .yield-alert{display:none!important}
+ .print-image-ready main{display:none!important}
+ .print-image-ready #print-sheet{display:block;width:auto;height:auto;max-width:100%;max-height:274mm;margin:auto}
+ .flow-labels{margin-top:15px}
+}
 </style>
 </head>
 <body>
@@ -172,12 +188,12 @@ summary{cursor:pointer}
   </section>
   <section class="card">
    <h2>Выход и продажи по позициям</h2>
-   <div class="toolbar" id="products-controls"><p id="yield-status" class="small" role="status"></p><button id="toggle-zero" type="button" aria-expanded="false" hidden>Показать нулевой выход</button></div>
    <div class="table-scroll product-scroll"><table class="products">
     <thead><tr><th scope="col">Продукт</th><th scope="col">Выход, %</th><th scope="col">Выход, кг</th><th scope="col">Цена, ₽/кг</th><th scope="col">Продажи, ₽</th></tr></thead>
     <tbody class="product-totals"><tr class="total"><th scope="row">Итого</th><td><span class="mobile-key">Выход, %</span><output id="totalShare"></output></td><td><span class="mobile-key">Выход, кг</span><output id="totalWeight"></output></td><td></td><td><span class="mobile-key">Продажи, ₽</span><output id="totalSales"></output></td></tr></tbody>
     <tbody id="products"></tbody>
    </table></div>
+   <div class="toolbar" id="products-controls"><p id="yield-status" class="small" role="status"></p><button id="toggle-zero" type="button" aria-expanded="false" hidden>Показать нулевой выход</button></div>
   </section>
   <section class="card">
    <h2>Переменные расходы</h2>
@@ -243,6 +259,11 @@ summary{cursor:pointer}
  </div>
 </div>
 </main>
+<div id="yield-alert" class="yield-alert no-print" hidden>
+ <strong id="yield-alert-text" role="alert"></strong>
+ <button type="button" id="dismiss-yield-alert" aria-label="Закрыть предупреждение">×</button>
+</div>
+<img id="print-sheet" alt="Отчёт по юнит-экономике">
 <dialog id="chart-dialog" class="chart-dialog no-print" aria-labelledby="chart-dialog-title">
  <header>
   <h2 id="chart-dialog-title"></h2>
@@ -428,14 +449,38 @@ function incomeSteps(c){
 }
 function chartAmount(value,c,unit=selectedUnit){
  if(unit==='kg'&&!c.outputWeight)return '—';
- const amount=unit==='kg'?value/c.outputWeight:value/1000;
+ const amount=unit==='kg'?value/c.outputWeight:value;
  const formatter=unit==='kg'?two:whole;
  const threshold=unit==='kg'?0.005:0.5;
  return format(Math.abs(amount)<threshold?0:amount,formatter).replace('-','−');
 }
+function chartPercent(step,c,index){
+ if(c.revenue<=0)return '';
+ const amount=index===1||index===3||index===4?Math.abs(step.amount):step.amount;
+ const share=amount/c.revenue*100;
+ return format(Math.abs(share)<0.05?0:share,one)+'%';
+}
+function fitChartLabels(root){
+ for(const step of root.querySelectorAll('.flow-step')){
+  const bar=step.querySelector('.flow-bar');
+  const label=step.querySelector('.flow-number');
+  label.style.fontSize='';
+  const space=step.clientWidth;
+  const textWidth=label.scrollWidth;
+  if(space>0&&textWidth>space){
+   label.style.fontSize=parseFloat(getComputedStyle(label).fontSize)*space/textWidth+'px';
+  }
+  const percent=step.querySelector('.flow-percent');
+  if(percent){
+   const text=percent.querySelector('span').getBoundingClientRect();
+   const box=bar.getBoundingClientRect();
+   percent.classList.toggle('inside',box.height>=text.height+6&&box.width>=text.width+4);
+  }
+ }
+}
 function renderIncomeChart(c){
  const steps=incomeSteps(c);
- byId('income-unit').textContent=selectedUnit==='kg'?'₽/кг':'тыс. ₽';
+ byId('income-unit').textContent=selectedUnit==='kg'?'₽/кг · доли от выручки':'₽ на партию · доли от выручки';
  document.querySelectorAll('[data-chart-unit]').forEach(button=>{
   button.setAttribute('aria-pressed',String(button.dataset.chartUnit===selectedUnit));
  });
@@ -449,12 +494,15 @@ function renderIncomeChart(c){
   const negative=step.amount<0?' is-negative':'';
   const connector=index+1<steps.length?`<span class="flow-connector" style="bottom:${position(step.to)}%"></span>`:'';
   const label=chartAmount(step.amount,c);
-  return `<div class="flow-step"><span class="flow-bar${negative}" style="bottom:${bottom}%;height:${top-bottom}%"></span>${connector}<span class="flow-number${negative}" style="--top:${top}%">${label}</span></div>`;
+  const pct=chartPercent(step,c,index);
+  const percent=pct?`<span class="flow-percent${negative}" style="--base:${bottom}%;--middle:${(top+bottom)/2}%"><span>${pct}</span></span>`:'';
+  return `<div class="flow-step"><span class="flow-bar${negative}" style="bottom:${bottom}%;height:${top-bottom}%"></span>${connector}<span class="flow-number${negative}" style="--top:${top}%">${label}</span>${percent}</div>`;
  });
  const chart=byId('income-chart');
- chart.setAttribute('aria-label',byId('income-unit').textContent+'. '+steps.map(step=>step.label+' '+chartAmount(step.amount,c)).join('. '));
+ chart.setAttribute('aria-label',byId('income-unit').textContent+'. '+steps.map((step,index)=>[step.label,chartAmount(step.amount,c),chartPercent(step,c,index)].filter(Boolean).join(' ')).join('. '));
  chart.innerHTML=`<div class="flow-grid" aria-hidden="true"><span class="flow-zero" style="--zero:${position(0)}%"></span>${parts.join('')}</div>
   <div class="flow-labels" aria-hidden="true">${steps.map(step=>'<span>'+step.short+'</span>').join('')}</div>`;
+ fitChartLabels(chart);
  const caption=byId('income-caption');
  const values=[format(c.afterExpenses,whole)+' ₽ на партию'];
  if(c.outputWeight>0)values.push(format(c.afterExpenses/c.outputWeight)+' ₽/кг');
@@ -489,6 +537,22 @@ function renderRevenueChart(c){
  }));
 }
 
+let previouslyAboveLimit=false;
+byId('dismiss-yield-alert').onclick=()=>{byId('yield-alert').hidden=true};
+function notifyYieldLimit(share){
+ const above=share>100+1e-8;
+ if(above&&!previouslyAboveLimit){
+  byId('yield-alert').hidden=false;
+ }
+ if(above&&!byId('yield-alert').hidden){
+  byId('yield-alert-text').textContent='Выход '+format(share)+'% превышает 100%. Проверьте доли.';
+ }
+ if(!above){
+  byId('yield-alert').hidden=true;
+  byId('yield-alert-text').textContent='';
+ }
+ previouslyAboveLimit=above;
+}
 function update(){
  const c=calculate();
  const share=state.rows.reduce((sum,row)=>sum+row.share,0);
@@ -497,9 +561,9 @@ function update(){
  const collapse=balanced&&state.rows.some(row=>row.share>0&&row.price>0)&&zeroCount>0;
  const perKg=value=>c.outputWeight>0?value/c.outputWeight:null;
  const yieldStatus=byId('yield-status');
- yieldStatus.classList.toggle('warning',!balanced);
- yieldStatus.textContent=balanced?'Выход распределён на 100%':share>100?'Общий выход превышает 100%. Проверьте доли.':'Распределено '+format(share)+'% выхода из 100%. Итоги предварительные.';
- yieldStatus.setAttribute('aria-live',share>100?'assertive':'polite');
+ yieldStatus.classList.toggle('warning',!balanced&&share<100);
+ yieldStatus.textContent=balanced?'Выход распределён на 100%':share>100?'Общий выход — '+format(share)+'%':'Распределено '+format(share)+'% выхода из 100%. Итоги предварительные.';
+ notifyYieldLimit(share);
  const toggle=byId('toggle-zero');
  toggle.hidden=!collapse;
  toggle.textContent=showZeros?'Скрыть нулевой выход':`Показать нулевой выход (${zeroCount})`;
@@ -581,9 +645,30 @@ byId('add-expense').onclick=()=>{
  addExpenseView(item).focus();
  update();
 };
-byId('print').onclick=()=>window.print();
+byId('print').onclick=async()=>{
+ const button=byId('print');
+ const sheet=byId('print-sheet');
+ button.disabled=true;
+ let url='';
+ try{
+  url=URL.createObjectURL(await reportImage(calculate()));
+  sheet.src=url;
+  await sheet.decode();
+  document.body.classList.add('print-image-ready');
+  window.print();
+ }catch{
+  document.body.classList.remove('print-image-ready');
+  window.print();
+ }finally{
+  button.disabled=false;
+  if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+};
 window.addEventListener('beforeprint',()=>{byId('print-meta').hidden=false});
-window.addEventListener('afterprint',()=>{byId('print-meta').hidden=true});
+window.addEventListener('afterprint',()=>{
+ byId('print-meta').hidden=true;
+ document.body.classList.remove('print-image-ready');
+});
 
 const chartDialog=byId('chart-dialog');
 let expandedChart='';
@@ -598,6 +683,7 @@ function syncChartDialog(){
   clone.removeAttribute('id');
   return clone;
  }));
+ fitChartLabels(byId('dialog-chart'));
 }
 document.querySelectorAll('[data-chart-unit]').forEach(button=>{
  button.onclick=()=>{
@@ -620,6 +706,10 @@ document.querySelectorAll('[data-chart-open]').forEach(button=>{
    }catch{}
   }
  };
+});
+window.addEventListener('resize',()=>{
+ fitChartLabels(byId('income-chart'));
+ if(chartDialog.open)fitChartLabels(byId('dialog-chart'));
 });
 byId('close-chart').onclick=()=>chartDialog.close();
 chartDialog.addEventListener('close',()=>{
@@ -761,8 +851,15 @@ async function reportImage(c){
    for(let dx=0;dx<20;dx+=5)ctx.fillRect(left+stepWidth-10+dx,axis(step.to),3,1);
   }
   write(chartAmount(step.amount,c),left+stepWidth/2,top-8,{align:'center',size:13,bold:true,max:stepWidth-3,color:step.amount<0?'#a12929':'#1b2826'});
+  const percent=chartPercent(step,c,index);
+  if(percent){
+   const inside=bottom-top>=19;
+   write(percent,left+stepWidth/2,inside?(top+bottom)/2:bottom+8,{
+    align:'center',size:11,bold:true,max:stepWidth-20,color:inside?'#fff':step.amount<0?'#a12929':'#1b2826'
+   });
+  }
   step.short.replace(' ','').split('<br>').forEach((line,lineIndex)=>{
-   write(line,left+stepWidth/2,graphY+graphH+14+14*lineIndex,{align:'center',size:12});
+   write(line,left+stepWidth/2,graphY+graphH+22+14*lineIndex,{align:'center',size:12});
   });
  });
  write(byId('income-caption').textContent,pad,chartHeadingY+234,{bold:true});
