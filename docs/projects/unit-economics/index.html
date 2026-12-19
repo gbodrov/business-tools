@@ -109,6 +109,48 @@ summary{cursor:pointer}
  .mix-chart{gap:4px}
  .flow-bar,.mix-fill,.mix-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+.editable:focus,input[type=date]:focus,select:focus{border-color:#2563b8;background:#edf5ff;outline:2px solid #2563b8;outline-offset:0}
+.editable::selection{background:#2563b8;color:#fff}
+.products td input{font-variant-numeric:tabular-nums}
+.products .total{background:#edf5ef}
+.products td input[aria-invalid=true]{border-color:#a12929}
+#products-controls{margin:0 0 6px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.actions button{font-size:.84rem;min-height:44px;line-height:1.2}
+.chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.chart-controls[hidden]{display:none}
+.chart-controls button,.chart-dialog button,.chart-zoom{font-size:.8rem;min-height:36px}
+.chart-controls [aria-pressed=true],.chart-dialog [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.chart-zoom{display:none;margin-left:auto}
+.chart-dialog{max-width:none;max-height:none;width:100%;height:100%;height:100dvh;border:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#fff;color:inherit;overflow:auto}
+.chart-dialog::backdrop{background:#0007}
+.chart-dialog header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chart-dialog h2{flex:1;min-width:100%;margin:0}
+.chart-dialog #close-chart{margin-left:auto}
+.chart-dialog .flow-grid{height:clamp(115px,44dvh,420px)}
+.chart-dialog .flow-number{font-size:clamp(.65rem,2.4vw,1.05rem)}
+.chart-dialog .flow-labels{font-size:clamp(.64rem,2vw,1rem)}
+.chart-dialog .mix-row{font-size:clamp(.85rem,2.3vw,1.05rem)}
+@media screen and (max-width:900px),screen and (pointer:coarse){.chart-zoom{display:inline-block}}
+@media screen and (max-width:520px),screen and (pointer:coarse) and (max-width:900px){
+ .product-scroll{max-height:min(58dvh,500px);overflow:auto;overscroll-behavior-y:auto;scroll-padding-top:75px}
+ .products .product-totals{display:block;position:sticky;top:0;z-index:2;background:#edf5ef}
+ .products .product-totals tr{padding:5px 4px;box-shadow:0 2px 3px #1b282618}
+ .products .product-totals td:nth-child(4){display:none}
+ .products .product-totals td:nth-child(5){grid-column:4}
+ .products td input{font-size:16px}
+}
+@media screen and (orientation:landscape) and (pointer:coarse){
+ .chart-dialog h2{min-width:0;font-size:.95rem}
+ .chart-dialog .flow-grid{height:clamp(100px,42dvh,390px)}
+}
+@media print{
+ .chart-dialog,.chart-zoom,.chart-controls{display:none!important}
+ .layout>div:not(.inputs){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+ #print-meta{grid-column:1/-1}
+ .layout>div:not(.inputs) .card{margin:0}
+}
 </style>
 </head>
 <body>
@@ -120,31 +162,31 @@ summary{cursor:pointer}
   <section class="card">
    <h2>Партия сырья</h2>
    <div class="field-grid" id="batch">
-    <label class="display wide">Наименование расчёта<input id="name" type="text"></label>
+    <label class="display wide">Наименование расчёта<input id="name" class="editable" type="text"></label>
     <label class="display">Дата<input id="date" type="date"></label>
-    <label class="display">Количество полутуш<input id="count" type="number" min="0" step="1" inputmode="numeric"></label>
-    <label class="display">Общий вес, кг<input id="weight" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label class="display">Цена сырья, ₽/кг<input id="rawPrice" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="display">Количество полутуш<input id="count" class="editable" type="text" inputmode="numeric" autocomplete="off"></label>
+    <label class="display">Общий вес, кг<input id="weight" class="editable" type="text" inputmode="numeric" autocomplete="off"></label>
+    <label class="display">Цена сырья, ₽/кг<input id="rawPrice" class="editable" type="text" inputmode="decimal" autocomplete="off"></label>
    </div>
-   <p>Стоимость сырья <strong><output id="rawCost"></output> ₽</strong></p>
+   <p>Стоимость сырья — <strong><output id="rawCost"></output> ₽</strong></p>
   </section>
   <section class="card">
    <h2>Выход и продажи по позициям</h2>
-   <div class="table-scroll"><table class="products">
-    <thead><tr><th scope="col">Продукт</th><th scope="col">Выход, %</th><th scope="col">Выход, кг</th><th scope="col">Цена, ₽/кг</th><th scope="col">Продажи, ₽</th></tr></thead>
-    <tbody id="products"></tbody>
-    <tfoot><tr class="total"><th scope="row">Итого</th><td><span class="mobile-key">Выход, %</span><output id="totalShare"></output></td><td><span class="mobile-key">Выход, кг</span><output id="totalWeight"></output></td><td></td><td><span class="mobile-key">Продажи, ₽</span><output id="totalSales"></output></td></tr></tfoot>
-   </table></div>
    <div class="toolbar" id="products-controls"><p id="yield-status" class="small" role="status"></p><button id="toggle-zero" type="button" aria-expanded="false" hidden>Показать нулевой выход</button></div>
+   <div class="table-scroll product-scroll"><table class="products">
+    <thead><tr><th scope="col">Продукт</th><th scope="col">Выход, %</th><th scope="col">Выход, кг</th><th scope="col">Цена, ₽/кг</th><th scope="col">Продажи, ₽</th></tr></thead>
+    <tbody class="product-totals"><tr class="total"><th scope="row">Итого</th><td><span class="mobile-key">Выход, %</span><output id="totalShare"></output></td><td><span class="mobile-key">Выход, кг</span><output id="totalWeight"></output></td><td></td><td><span class="mobile-key">Продажи, ₽</span><output id="totalSales"></output></td></tr></tbody>
+    <tbody id="products"></tbody>
+   </table></div>
   </section>
   <section class="card">
    <h2>Переменные расходы</h2>
    <div id="expenses"></div>
-   <div class="toolbar"><button id="add-expense" type="button">+ Добавить расход</button></div>
   </section>
   <section class="card">
    <h2>Логистика</h2>
    <div id="logistics"></div>
+   <div class="toolbar"><button id="add-expense" type="button">+ Добавить расход</button></div>
   </section>
  </div>
  <div>
@@ -170,24 +212,48 @@ summary{cursor:pointer}
 
   <section class="card">
    <h2>От выручки к доходу после расходов</h2>
-   <p class="small">Водопад, тыс. ₽</p>
+   <div class="chart-controls no-print" role="group" aria-label="Единицы графика дохода">
+    <button type="button" data-chart-unit="kg" aria-pressed="false">На 1 кг</button>
+    <button type="button" data-chart-unit="batch" aria-pressed="true">На партию</button>
+    <button type="button" class="chart-zoom" data-chart-open="income" aria-haspopup="dialog">Увеличить ↗</button>
+   </div>
+   <p class="small" id="income-unit"></p>
    <figure id="income-chart" class="waterfall" role="img"></figure>
    <p id="income-caption" class="flow-caption"></p>
   </section>
   <section class="card">
    <h2>Какие позиции формируют выручку</h2>
+   <button type="button" class="chart-zoom no-print" data-chart-open="revenue" aria-haspopup="dialog">Увеличить ↗</button>
    <ul id="revenue-chart" class="mix-chart" aria-label="Доли и суммы выручки по позициям"></ul>
    <p id="revenue-empty" class="small" hidden>Доли появятся, когда выручка будет больше нуля.</p>
   </section>
   <section class="card no-print">
-   <h2>Сохранение и печать</h2>
-   <div class="toolbar"><button type="button" id="print" class="primary">Печать / PDF</button><button type="button" id="load-example">Сбросить расчёт</button></div>
+   <h2>Сохранение и отправка</h2>
+   <div class="actions">
+    <button type="button" id="save" class="primary">Сохранить на устройстве</button>
+    <button type="button" id="clear-values">Очистить значения</button>
+    <button type="button" id="load">Восстановить</button>
+    <button type="button" id="share">Поделиться итогом</button>
+    <button type="button" id="reset">Очистить форму</button>
+    <button type="button" id="print">Печать / PDF</button>
+   </div>
    <p id="status" role="status"></p>
-   <p class="small">Изменения сохраняются в этом браузере.</p>
+   <p class="small">Изменения сохраняются в этом браузере. «Очистить значения» сохраняет добавленные статьи. «Сохранить на устройстве» скачивает отчёт в PNG.</p>
   </section>
  </div>
 </div>
 </main>
+<dialog id="chart-dialog" class="chart-dialog no-print" aria-labelledby="chart-dialog-title">
+ <header>
+  <h2 id="chart-dialog-title"></h2>
+  <div id="dialog-units" class="chart-controls" role="group" aria-label="Единицы увеличенного графика">
+   <button type="button" data-chart-unit="kg" aria-pressed="false">На 1 кг</button>
+   <button type="button" data-chart-unit="batch" aria-pressed="true">На партию</button>
+  </div>
+  <button type="button" id="close-chart">Закрыть</button>
+ </header>
+ <div id="dialog-chart"></div>
+</dialog>
 <script>
 'use strict';
 const example={"date": "", "count": 0, "weight": 0, "rawPrice": 0, "rows": [{"name": "60/40 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "70/30 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "80/20 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "Вырезка", "share": 0, "price": 0, "waste": false}, {"name": "Грудинка", "share": 0, "price": 0, "waste": false}, {"name": "Жилка/зачистки/клеймо", "share": 0, "price": 0, "waste": false}, {"name": "Задняя голяшка", "share": 0, "price": 0, "waste": false}, {"name": "ИВР грудинка", "share": 0, "price": 0, "waste": false}, {"name": "ИВР ребра", "share": 0, "price": 0, "waste": false}, {"name": "Карбонат", "share": 0, "price": 0, "waste": false}, {"name": "Колено", "share": 0, "price": 0, "waste": false}, {"name": "Корейка н/к", "share": 0, "price": 0, "waste": false}, {"name": "Кости", "share": 0, "price": 0, "waste": false}, {"name": "Лопатка", "share": 0, "price": 0, "waste": false}, {"name": "На шкуре карбонат", "share": 0, "price": 0, "waste": false}, {"name": "Ноги задние", "share": 0, "price": 0, "waste": false}, {"name": "Окорок без кости", "share": 0, "price": 0, "waste": false}, {"name": "Передняя голяшка", "share": 0, "price": 0, "waste": false}, {"name": "Подлопаточные ребра", "share": 0, "price": 0, "waste": false}, {"name": "Рагу", "share": 0, "price": 0, "waste": false}, {"name": "Ребра", "share": 0, "price": 0, "waste": false}, {"name": "Хрящ", "share": 0, "price": 0, "waste": false}, {"name": "Шея", "share": 0, "price": 0, "waste": false}, {"name": "Шкура", "share": 0, "price": 0, "waste": false}, {"name": "Шпик боковой", "share": 0, "price": 0, "waste": false}, {"name": "Шпик хребтовой", "share": 0, "price": 0, "waste": false}, {"name": "Отход безвозвратный", "share": 0, "price": 0, "waste": true}]};
@@ -197,6 +263,7 @@ const byId=id=>document.getElementById(id);
 const two=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
 const one=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
 const whole=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const batchNumeric=new Set(['count','weight','rawPrice']);
 const format=(value,formatter=two)=>value===null?'—':formatter.format(value);
 const costRow=(name,value=0,unit='kg')=>({name,value,unit});
 const makeExample=()=>({
@@ -213,37 +280,50 @@ function restore(){
 let state=restore();
 let showZeros=false;
 let productViews=[];
-function numeric(input){return Math.max(0,input.valueAsNumber||0)}
+function numeric(input){
+ const text=input.value.trim().replace(/\s/g,'').replace(',','.');
+ if(!/^\+?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return 0;
+ const value=Number(text);
+ return Number.isFinite(value)?value:0;
+}
+function bindNumber(input,read,write,formatter=two){
+ input.classList.add('editable');
+ const display=()=>{input.value=format(read(),formatter)};
+ input.addEventListener('input',()=>{
+  let value=numeric(input);
+  if(input.hasAttribute('data-max')){
+   const max=Number(input.dataset.max);
+   if(value>max){
+    value=max;
+    input.value=String(max);
+   }
+  }
+  write(value);
+  update();
+ });
+ input.addEventListener('blur',display);
+ display();
+ return display;
+}
 function createProduct(row,index){
  const tr=document.createElement('tr');
- tr.innerHTML='<th scope="row"></th><td><span class="mobile-key">Выход, %</span><input type="number" min="0" max="100" step="0.01" inputmode="decimal"></td><td><span class="mobile-key">Выход, кг</span><output></output></td><td><span class="mobile-key">Цена, ₽/кг</span><input type="number" min="0" step="any" inputmode="decimal"></td><td><span class="mobile-key">Продажи, ₽</span><output></output></td>';
+ tr.innerHTML='<th scope="row"></th><td><span class="mobile-key">Выход, %</span><input type="text" data-max="100" inputmode="decimal"></td><td><span class="mobile-key">Выход, кг</span><output></output></td><td><span class="mobile-key">Цена, ₽/кг</span><input type="text" inputmode="decimal"></td><td><span class="mobile-key">Продажи, ₽</span><output></output></td>';
  tr.querySelector('th').textContent=row.name;
  const [share,price]=tr.querySelectorAll('input');
  const [weight,sales]=tr.querySelectorAll('output');
- share.value=row.share;
- price.value=row.waste?0:row.price;
  price.readOnly=row.waste;
  share.setAttribute('aria-label','Выход, % — '+row.name);
  price.setAttribute('aria-label','Цена, ₽/кг — '+row.name);
- share.addEventListener('input',()=>{
-  const bounded=Math.min(100,numeric(share));
-  if(share.valueAsNumber>100||share.valueAsNumber<0)share.value=bounded;
-  state.rows[index].share=bounded;
-  update();
- });
- price.addEventListener('input',()=>{
-  if(price.valueAsNumber<0)price.value=0;
-  state.rows[index].price=numeric(price);
-  update();
- });
+ bindNumber(share,()=>row.share,value=>{row.share=value});
+ bindNumber(price,()=>row.waste?0:row.price,value=>{if(!row.waste)row.price=value});
  byId('products').append(tr);
- return {tr,weight,sales};
+ return {tr,weight,sales,share};
 }
 function costMarkup(fixed){
  return `<div class="expense-fields">
-  ${fixed?'<strong class="field-label">Логистика</strong>':'<input class="expense-name" aria-label="Наименование расхода" type="text" placeholder="Наименование">'}
+  ${fixed?'<strong class="field-label">Логистика</strong>':'<input class="expense-name editable" aria-label="Наименование расхода" type="text" placeholder="Наименование">'}
   <select aria-label="Единица расхода"><option value="kg">₽/кг</option><option value="batch">₽ на партию</option></select>
-  <input type="number" min="0" step="any" inputmode="decimal" aria-label="Сумма расхода">
+  <input class="expense-value" type="text" inputmode="decimal" aria-label="Сумма расхода">
   ${fixed?'':'<button type="button" class="remove" aria-label="Удалить расход">×</button>'}
  </div><input type="range" min="0" value="0" aria-label="Бегунок расхода"><div class="expense-readout"></div>`;
 }
@@ -254,7 +334,7 @@ function addExpenseView(item,fixed=false){
  box.innerHTML=costMarkup(fixed);
  const name=box.querySelector('.expense-name');
  const unit=box.querySelector('select');
- const value=box.querySelector('input[type=number]');
+ const value=box.querySelector('.expense-value');
  const slider=box.querySelector('input[type=range]');
  const output=box.querySelector('.expense-readout');
  const title=()=>item.name.trim()||'Переменный расход';
@@ -269,7 +349,6 @@ function addExpenseView(item,fixed=false){
   slider.max=item.value>0?Math.min(item.value*2,Number.MAX_VALUE):unit.value==='kg'?200:100000;
   slider.value=item.value;
  }
- value.value=item.value;
  unit.value=item.unit;
  if(name){
   name.value=item.name;
@@ -282,15 +361,13 @@ function addExpenseView(item,fixed=false){
   });
  }
  unit.addEventListener('change',()=>{item.unit=unit.value;centerRange();update()});
- value.addEventListener('input',()=>{
-  if(value.valueAsNumber<0)value.value=0;
-  item.value=numeric(value);
+ const display=bindNumber(value,()=>item.value,number=>{
+  item.value=number;
   centerRange();
-  update();
  });
  slider.addEventListener('input',()=>{
   item.value=Number(slider.value);
-  value.value=slider.value;
+  display();
   update();
  });
  centerRange();
@@ -300,7 +377,7 @@ function addExpenseView(item,fixed=false){
  return name;
 }
 function mount(){
- for(const id of batchFields)byId(id).value=state[id];
+ for(const id of batchFields)byId(id).value=batchNumeric.has(id)?format(state[id],id==='rawPrice'?two:whole):state[id];
  byId('products').replaceChildren();
  productViews=state.rows.map(createProduct);
  byId('expenses').replaceChildren();
@@ -324,24 +401,23 @@ function calculate(){
  const afterRaw=revenue-raw;
  return {rows,outputWeight,revenue,raw,variable,logistics,afterRaw,afterExpenses:afterRaw-variable-logistics,batchCost};
 }
-function resultRow(label,unit,batch,kind='',batchFormat=whole){
+function escapeText(value){
+ const span=document.createElement('span');
+ span.textContent=value;
+ return span.innerHTML;
+}
+function resultRow(label,unit,batch,kind=''){
  const negative=(unit??batch)<0;
- return `<tr class="${negative?'negative ':''}${kind}"><th scope="row">${label}</th><td>${format(unit)}</td><td>${format(batch,batchFormat)}</td></tr>`;
+ return `<tr class="${negative?'negative ':''}${kind}"><th scope="row">${escapeText(label)}</th><td>${format(unit)}</td><td>${format(batch,whole)}</td></tr>`;
 }
 function marginRow(result,revenue){
  const share=revenue>0?format(result/revenue*100,one)+' %':'—';
  return `<tr class="${revenue>0&&result<0?'negative':''}"><th scope="row">Рентабельность продаж</th><td colspan="2">${share}</td></tr>`;
 }
 
-const chartThousands=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1,useGrouping:false});
-function signedThousands(value){
- const amount=value/1000;
- if(amount===0)return '0';
- if(Math.abs(amount)<0.05)return amount<0?'−<0,1':'<0,1';
- return chartThousands.format(amount).replace('-','−');
-}
-function renderIncomeChart(c){
- const steps=[
+let selectedUnit='batch';
+function incomeSteps(c){
+ return [
   {label:'Выручка',short:'Выручка',from:0,to:c.revenue,amount:c.revenue},
   {label:'Стоимость сырья',short:'Сырьё',from:c.revenue,to:c.afterRaw,amount:-c.raw},
   {label:'Доход после сырья',short:'После<br>сырья',from:0,to:c.afterRaw,amount:c.afterRaw},
@@ -349,6 +425,20 @@ function renderIncomeChart(c){
   {label:'Логистика',short:'Логист.',from:c.afterRaw-c.variable,to:c.afterExpenses,amount:-c.logistics},
   {label:'Доход после расходов',short:'После<br>расходов',from:0,to:c.afterExpenses,amount:c.afterExpenses}
  ];
+}
+function chartAmount(value,c,unit=selectedUnit){
+ if(unit==='kg'&&!c.outputWeight)return '—';
+ const amount=unit==='kg'?value/c.outputWeight:value/1000;
+ const formatter=unit==='kg'?two:whole;
+ const threshold=unit==='kg'?0.005:0.5;
+ return format(Math.abs(amount)<threshold?0:amount,formatter).replace('-','−');
+}
+function renderIncomeChart(c){
+ const steps=incomeSteps(c);
+ byId('income-unit').textContent=selectedUnit==='kg'?'₽/кг':'тыс. ₽';
+ document.querySelectorAll('[data-chart-unit]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.chartUnit===selectedUnit));
+ });
  const low=Math.min(0,...steps.map(step=>step.to));
  const high=Math.max(0,...steps.map(step=>step.to));
  const extent=high-low||1;
@@ -358,27 +448,21 @@ function renderIncomeChart(c){
   const top=position(Math.max(step.from,step.to));
   const negative=step.amount<0?' is-negative':'';
   const connector=index+1<steps.length?`<span class="flow-connector" style="bottom:${position(step.to)}%"></span>`:'';
-  const label=signedThousands(step.amount).replace('<','&lt;');
+  const label=chartAmount(step.amount,c);
   return `<div class="flow-step"><span class="flow-bar${negative}" style="bottom:${bottom}%;height:${top-bottom}%"></span>${connector}<span class="flow-number${negative}" style="--top:${top}%">${label}</span></div>`;
  });
  const chart=byId('income-chart');
- chart.setAttribute('aria-label','Водопад. '+steps.map(step=>step.label+' '+format(step.amount)+' ₽').join('. '));
+ chart.setAttribute('aria-label',byId('income-unit').textContent+'. '+steps.map(step=>step.label+' '+chartAmount(step.amount,c)).join('. '));
  chart.innerHTML=`<div class="flow-grid" aria-hidden="true"><span class="flow-zero" style="--zero:${position(0)}%"></span>${parts.join('')}</div>
   <div class="flow-labels" aria-hidden="true">${steps.map(step=>'<span>'+step.short+'</span>').join('')}</div>`;
  const caption=byId('income-caption');
- const values=[format(c.afterExpenses)+' ₽ на партию'];
+ const values=[format(c.afterExpenses,whole)+' ₽ на партию'];
  if(c.outputWeight>0)values.push(format(c.afterExpenses/c.outputWeight)+' ₽/кг');
  if(c.revenue>0)values.push(format(c.afterExpenses/c.revenue*100,one)+'% от выручки');
  caption.classList.toggle('negative',c.afterExpenses<0);
  caption.innerHTML=values.map(value=>`<span class="keep">${value}</span>`).join(' · ');
 }
-function renderRevenueChart(c){
- const chart=byId('revenue-chart');
- byId('revenue-empty').hidden=c.revenue>0;
- if(c.revenue<=0){
-  chart.replaceChildren();
-  return;
- }
+function revenueRanking(c){
  const ranked=c.rows.map((row,index)=>({name:state.rows[index].name,revenue:row.revenue}))
   .filter(row=>row.revenue>0)
   .sort((a,b)=>b.revenue-a.revenue);
@@ -387,13 +471,18 @@ function renderRevenueChart(c){
   const remainder=ranked.slice(4).reduce((sum,row)=>sum+row.revenue,0);
   displayed.push({name:'Остальные позиции',revenue:remainder,other:true});
  }
- chart.replaceChildren(...displayed.map(row=>{
+ return displayed;
+}
+function renderRevenueChart(c){
+ const chart=byId('revenue-chart');
+ byId('revenue-empty').hidden=c.revenue>0;
+ chart.replaceChildren(...revenueRanking(c).map(row=>{
   const share=row.revenue/c.revenue*100;
   const item=document.createElement('li');
   item.className=row.other?'mix-row is-other':'mix-row';
   item.innerHTML='<span class="mix-name"></span><span class="mix-data"><span class="mix-amount"></span> <strong class="mix-share"></strong></span><span class="mix-track" aria-hidden="true"><span class="mix-fill"></span></span>';
   item.querySelector('.mix-name').textContent=row.name;
-  item.querySelector('.mix-amount').textContent=format(row.revenue)+' ₽';
+  item.querySelector('.mix-amount').textContent=format(row.revenue,whole)+' ₽';
   item.querySelector('.mix-share').textContent=format(share,one)+'%';
   item.querySelector('.mix-fill').style.width=Math.min(100,share)+'%';
   return item;
@@ -410,49 +499,81 @@ function update(){
  const yieldStatus=byId('yield-status');
  yieldStatus.classList.toggle('warning',!balanced);
  yieldStatus.textContent=balanced?'Выход распределён на 100%':share>100?'Общий выход превышает 100%. Проверьте доли.':'Распределено '+format(share)+'% выхода из 100%. Итоги предварительные.';
+ yieldStatus.setAttribute('aria-live',share>100?'assertive':'polite');
  const toggle=byId('toggle-zero');
  toggle.hidden=!collapse;
  toggle.textContent=showZeros?'Скрыть нулевой выход':`Показать нулевой выход (${zeroCount})`;
  toggle.setAttribute('aria-expanded',String(showZeros||!collapse));
  productViews.forEach((view,index)=>{
-  view.tr.hidden=collapse&&!showZeros&&state.rows[index].share===0;
+  view.tr.hidden=collapse&&!showZeros&&state.rows[index].share===0&&!view.tr.contains(document.activeElement);
+  if(share>100&&view.share===document.activeElement)view.share.setAttribute('aria-invalid','true');
+  else view.share.removeAttribute('aria-invalid');
   view.weight.textContent=format(c.rows[index].weight);
   view.sales.textContent=format(c.rows[index].revenue,whole);
  });
  byId('totalShare').textContent=format(share);
  byId('totalWeight').textContent=format(c.outputWeight);
  byId('totalSales').textContent=format(c.revenue,whole);
- byId('rawCost').textContent=format(c.raw);
+ byId('rawCost').textContent=format(c.raw,whole);
  expenseViews.forEach((output,item)=>{
   const amount=c.batchCost(item);
   output.textContent=`${format(perKg(amount))} ₽/кг · ${format(amount,whole)} ₽ на партию`;
  });
  const rawRows=resultRow('Планируемая цена продажи',perKg(c.revenue),null)+
-  resultRow('Выручка',perKg(c.revenue),c.revenue,'',two)+
-  resultRow('Стоимость сырья',perKg(c.raw),c.raw,'',two)+
-  resultRow('Доход после сырья',perKg(c.afterRaw),c.afterRaw,'total',two)+marginRow(c.afterRaw,c.revenue);
+  resultRow('Выручка',perKg(c.revenue),c.revenue)+
+  resultRow('Стоимость сырья',perKg(c.raw),c.raw)+
+  resultRow('Доход после сырья',perKg(c.afterRaw),c.afterRaw,'total')+marginRow(c.afterRaw,c.revenue);
  const netRows=resultRow('Планируемая цена продажи',perKg(c.revenue),null)+
   resultRow('Выручка',perKg(c.revenue),c.revenue)+
   resultRow('Стоимость сырья',perKg(c.raw),c.raw)+
-  resultRow('Переменные расходы без логистики',perKg(c.variable),c.variable)+
+  state.expenses.map(item=>{
+   const cost=c.batchCost(item);
+   return resultRow(item.name.trim()||'Переменный расход',perKg(cost),cost);
+  }).join('')+
   resultRow('Логистика',perKg(c.logistics),c.logistics)+
   resultRow('Доход после расходов',perKg(c.afterExpenses),c.afterExpenses,'total')+marginRow(c.afterExpenses,c.revenue);
  byId('raw-results').innerHTML=rawRows;
  byId('net-results').innerHTML=netRows;
  renderIncomeChart(c);
  renderRevenueChart(c);
+ syncChartDialog();
  byId('print-meta').textContent=[state.name,state.date,'Выход: '+format(c.outputWeight)+' кг',!balanced?'Выход распределён на '+format(share)+'%':''].filter(Boolean).join(' · ');
  try{localStorage.setItem(storageKey,JSON.stringify(state))}
  catch{byId('status').textContent='Браузер ограничил сохранение расчёта.'}
 }
 for(const id of batchFields){
  const field=byId(id);
- field.addEventListener('input',()=>{
-  if(field.type==='number'&&field.valueAsNumber<0)field.value=0;
-  state[id]=field.type==='number'?numeric(field):field.value;
-  update();
- });
+ if(batchNumeric.has(id)){
+  bindNumber(field,()=>state[id],value=>{state[id]=value},id==='rawPrice'?two:whole);
+ }else{
+  field.addEventListener('input',()=>{state[id]=field.value;update()});
+ }
 }
+let justFocused=null;
+document.addEventListener('focusin',event=>{
+ if(!event.target.matches('input.editable:not([readonly])'))return;
+ justFocused=event.target;
+ event.target.select();
+});
+document.addEventListener('focusout',event=>{
+ if(event.target===justFocused)justFocused=null;
+});
+document.addEventListener('click',event=>{
+ if(event.target===justFocused&&event.target.matches('input.editable:not([readonly])')){
+  event.target.select();
+  justFocused=null;
+ }
+});
+document.addEventListener('keydown',event=>{
+ const current=event.target;
+ if(event.key!=='Enter'||event.isComposing||!current.matches('input.editable:not([readonly]),input[type=date]'))return;
+ event.preventDefault();
+ const fields=[...document.querySelectorAll('input.editable:not([readonly]),input[type=date]')]
+  .filter(field=>field.getClientRects().length);
+ const next=fields[fields.indexOf(current)+1];
+ if(next)next.focus();
+ else current.blur();
+});
 byId('toggle-zero').onclick=()=>{showZeros=!showZeros;update()};
 byId('add-expense').onclick=()=>{
  const item=costRow('');
@@ -463,12 +584,225 @@ byId('add-expense').onclick=()=>{
 byId('print').onclick=()=>window.print();
 window.addEventListener('beforeprint',()=>{byId('print-meta').hidden=false});
 window.addEventListener('afterprint',()=>{byId('print-meta').hidden=true});
-byId('load-example').onclick=()=>{
- if(!window.confirm('Сбросить все введённые значения?'))return;
- state=makeExample();
+
+const chartDialog=byId('chart-dialog');
+let expandedChart='';
+let fullscreenRequested=false;
+function syncChartDialog(){
+ if(!chartDialog.open)return;
+ const income=expandedChart==='income';
+ byId('dialog-units').hidden=!income;
+ const sources=income?['income-unit','income-chart','income-caption']:['revenue-chart','revenue-empty'];
+ byId('dialog-chart').replaceChildren(...sources.map(id=>{
+  const clone=byId(id).cloneNode(true);
+  clone.removeAttribute('id');
+  return clone;
+ }));
+}
+document.querySelectorAll('[data-chart-unit]').forEach(button=>{
+ button.onclick=()=>{
+  selectedUnit=button.dataset.chartUnit;
+  renderIncomeChart(calculate());
+  syncChartDialog();
+ };
+});
+document.querySelectorAll('[data-chart-open]').forEach(button=>{
+ button.onclick=async()=>{
+  expandedChart=button.dataset.chartOpen;
+  byId('chart-dialog-title').textContent=button.closest('section').querySelector('h2').textContent;
+  chartDialog.showModal();
+  syncChartDialog();
+  if(document.fullscreenEnabled&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
+   try{
+    await document.documentElement.requestFullscreen({navigationUI:'hide'});
+    fullscreenRequested=chartDialog.open;
+    if(!chartDialog.open&&document.fullscreenElement)await document.exitFullscreen();
+   }catch{}
+  }
+ };
+});
+byId('close-chart').onclick=()=>chartDialog.close();
+chartDialog.addEventListener('close',()=>{
+ if(fullscreenRequested&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ fullscreenRequested=false;
+ expandedChart='';
+});
+
+const backupKey=storageKey+'-before-clear';
+const savedKey=storageKey+'-manual-save';
+let backup=null;
+let manualSave=null;
+function storeSnapshot(key,snapshot){
+ try{
+  localStorage.setItem(key,JSON.stringify(snapshot));
+  return true;
+ }catch{return false}
+}
+function setStatus(message){byId('status').textContent=message}
+function blankState(keepExpenses){
+ const blank=makeExample();
+ return {
+  ...blank,name:'',date:'',count:0,weight:0,rawPrice:0,
+  rows:blank.rows.map(row=>({...row,share:0,price:0})),
+  expenses:keepExpenses?state.expenses.map(item=>({...item,value:0})):blank.expenses,
+  logistics:keepExpenses?{...state.logistics,value:0}:blank.logistics
+ };
+}
+function clearCalculation(keepExpenses){
+ backup=structuredClone(state);
+ storeSnapshot(backupKey,backup);
+ state=blankState(keepExpenses);
  showZeros=false;
  mount();
+ setStatus(keepExpenses?'Значения очищены. Статьи расходов сохранены.':'Форма очищена.');
+}
+byId('clear-values').onclick=()=>clearCalculation(true);
+byId('reset').onclick=()=>clearCalculation(false);
+byId('load').onclick=()=>{
+ let savedBackup=null,savedManual=null,savedLatest=null;
+ try{
+  savedBackup=JSON.parse(localStorage.getItem(backupKey));
+  savedManual=JSON.parse(localStorage.getItem(savedKey));
+  savedLatest=JSON.parse(localStorage.getItem(storageKey));
+ }catch{}
+ const beforeClear=backup||savedBackup;
+ const saved=beforeClear||manualSave||savedManual||savedLatest;
+ if(!saved){setStatus('Сохранённый расчёт не найден.');return}
+ if(!beforeClear&&JSON.stringify(saved)===JSON.stringify(state)){
+  setStatus('На экране уже показаны последние сохранённые значения.');
+  return;
+ }
+ state=structuredClone(saved);
+ showZeros=false;
+ mount();
+ if(beforeClear){
+  backup=null;
+  try{localStorage.removeItem(backupKey)}catch{}
+ }
+ setStatus('Расчёт восстановлен.');
 };
+function reportText(c){
+ const name=state.name.trim();
+ const share=c.revenue>0?format(c.afterExpenses/c.revenue*100,one)+'%':'—';
+ return ['Калькулятор юнит-экономики продукции',name,state.date,
+  'Выход — '+format(c.outputWeight)+' кг',
+  'Выручка — '+format(c.revenue,whole)+' ₽',
+  'Доход после сырья — '+format(c.afterRaw,whole)+' ₽',
+  'Доход после расходов — '+format(c.afterExpenses,whole)+' ₽',
+  'Доход после расходов на 1 кг — '+(c.outputWeight>0?format(c.afterExpenses/c.outputWeight)+' ₽':'—'),
+  'Рентабельность продаж — '+share
+ ].filter(Boolean).join('\n');
+}
+byId('share').onclick=async()=>{
+ const title='Калькулятор юнит-экономики продукции';
+ const text=reportText(calculate());
+ try{
+  if(navigator.share){await navigator.share({title,text});setStatus('Итог передан в меню отправки.');return}
+  if(navigator.clipboard){await navigator.clipboard.writeText(text);setStatus('Итог скопирован.');return}
+ }catch(error){if(error.name==='AbortError')return}
+ window.prompt('Скопируйте итог расчёта',text);
+};
+async function reportImage(c){
+ const raw=byId('raw-results').closest('section');
+ const net=byId('net-results').closest('section');
+ const tables=[raw,net].map(section=>({
+  title:section.querySelector('h2').textContent,
+  rows:[...section.querySelector('table').rows].map(row=>[...row.cells].map(cell=>cell.textContent))
+ }));
+ const steps=incomeSteps(c),ranking=revenueRanking(c);
+ const size=760,pad=28,content=size-2*pad;
+ const chartHeadingY=110+tables.reduce((height,table)=>height+38+table.rows.length*29,0);
+ const mixHeadingY=chartHeadingY+270;
+ const height=mixHeadingY+65+ranking.length*35;
+ const canvas=document.createElement('canvas');
+ canvas.width=size*2;
+ canvas.height=height*2;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Canvas unavailable');
+ ctx.scale(2,2);
+ ctx.fillStyle='#fff';
+ ctx.fillRect(0,0,size,height);
+ ctx.textBaseline='middle';
+ function write(text,x,y,{align='left',size=15,bold=false,color='#1b2826',max=content}={}){
+  ctx.textAlign=align;
+  ctx.font=(bold?'700 ':'400 ')+size+'px system-ui,sans-serif';
+  ctx.fillStyle=color;
+  ctx.fillText(text,x,y,max);
+ }
+ write('Калькулятор юнит-экономики продукции',pad,34,{size:24,bold:true});
+ write(byId('print-meta').textContent,pad,69);
+ let y=110;
+ for(const table of tables){
+  write(table.title,pad,y,{size:18,bold:true});
+  y+=20;
+  table.rows.forEach((cells,index)=>{
+   ctx.fillStyle=index===0?'#edf0ef':index%2===0?'#f7f9f8':'#fff';
+   ctx.fillRect(pad-5,y,content+10,29);
+   cells.forEach((text,column)=>{
+    const x=column===0?pad:column===2||cells.length===2?size-pad:573;
+    write(text,x,y+14,{align:column?'right':'left',bold:index===0,max:column?132:390});
+   });
+   y+=29;
+  });
+  y+=18;
+ }
+ write('От выручки к доходу после расходов · '+byId('income-unit').textContent,pad,chartHeadingY,{size:18,bold:true});
+ const low=Math.min(0,...steps.map(step=>step.to)),high=Math.max(0,...steps.map(step=>step.to));
+ const graphY=chartHeadingY+34,graphH=154,stepWidth=content/steps.length;
+ const axis=value=>graphY+graphH-(value-low)/(high-low||1)*graphH;
+ ctx.fillStyle='#aebfb4';
+ ctx.fillRect(pad,axis(0),content,1);
+ steps.forEach((step,index)=>{
+  const left=pad+index*stepWidth,top=axis(Math.max(step.from,step.to)),bottom=axis(Math.min(step.from,step.to));
+  ctx.fillStyle=step.amount<0?'#b8493d':'#147d58';
+  ctx.fillRect(left+10,top,stepWidth-20,bottom-top);
+  if(index<steps.length-1){
+   ctx.fillStyle='#82978c';
+   for(let dx=0;dx<20;dx+=5)ctx.fillRect(left+stepWidth-10+dx,axis(step.to),3,1);
+  }
+  write(chartAmount(step.amount,c),left+stepWidth/2,top-8,{align:'center',size:13,bold:true,max:stepWidth-3,color:step.amount<0?'#a12929':'#1b2826'});
+  step.short.replace(' ','').split('<br>').forEach((line,lineIndex)=>{
+   write(line,left+stepWidth/2,graphY+graphH+14+14*lineIndex,{align:'center',size:12});
+  });
+ });
+ write(byId('income-caption').textContent,pad,chartHeadingY+234,{bold:true});
+ write('Какие позиции формируют выручку',pad,mixHeadingY,{size:18,bold:true});
+ if(!ranking.length)write('Выручка отсутствует.',pad,mixHeadingY+28);
+ ranking.forEach((row,index)=>{
+  const part=row.revenue/c.revenue,y=mixHeadingY+26+index*35;
+  write(row.name,pad,y,{max:420});
+  write(format(row.revenue,whole)+' ₽',size-pad-70,y,{align:'right',max:125});
+  write(format(part*100,one)+'%',size-pad,y,{align:'right',bold:true,max:65});
+  ctx.fillStyle='#eef0ef';
+  ctx.fillRect(pad,y+11,content,6);
+  ctx.fillStyle=row.other?'#66877b':'#147d58';
+  ctx.fillRect(pad,y+11,content*part,6);
+ });
+ return new Promise((resolve,reject)=>{
+  canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG unavailable')),'image/png');
+ });
+}
+byId('save').onclick=async()=>{
+ const button=byId('save');
+ button.disabled=true;
+ try{
+  manualSave=structuredClone(state);
+  storeSnapshot(savedKey,manualSave);
+  const blob=await reportImage(calculate());
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='raschet-yunit-ekonomiki.png';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setStatus('Отчёт с таблицами и графиками скачан в PNG.');
+ }catch{
+  setStatus('Не удалось скачать PNG. Используйте «Печать / PDF».');
+ }finally{button.disabled=false}
+};
+
 let drag=null;
 document.addEventListener('pointerdown',event=>{
  if(!matchMedia('(pointer:coarse)').matches||!event.isPrimary||event.button!==0)return;
