@@ -118,6 +118,12 @@ summary{cursor:pointer}
 #products-controls{margin:6px 0 0}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .actions button{font-size:.84rem;min-height:44px;line-height:1.2}
+.actions #load{white-space:nowrap;padding-inline:4px}
+.fixed-price{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+@media screen and (max-width:520px),screen and (pointer:coarse) and (max-width:900px){
+ .actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.08fr)}
+ .actions #load{font-size:clamp(10px,3vw,.84rem);-webkit-text-size-adjust:100%}
+}
 .chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
 .chart-controls[hidden]{display:none}
 .chart-controls button,.chart-dialog button,.chart-zoom{font-size:.8rem;min-height:36px}
@@ -337,6 +343,7 @@ main{--brand-height:clamp(34px,7vw,52px)}
 'use strict';
 const example={"date": "", "count": 0, "weight": 0, "rawPrice": 0, "rows": [{"name": "60/40 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "70/30 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "80/20 жилованная свинина", "share": 0, "price": 0, "waste": false}, {"name": "Вырезка", "share": 0, "price": 0, "waste": false}, {"name": "Грудинка", "share": 0, "price": 0, "waste": false}, {"name": "Жилка/зачистки/клеймо", "share": 0, "price": 0, "waste": false}, {"name": "Задняя голяшка", "share": 0, "price": 0, "waste": false}, {"name": "ИВР грудинка", "share": 0, "price": 0, "waste": false}, {"name": "ИВР ребра", "share": 0, "price": 0, "waste": false}, {"name": "Карбонат", "share": 0, "price": 0, "waste": false}, {"name": "Колено", "share": 0, "price": 0, "waste": false}, {"name": "Корейка н/к", "share": 0, "price": 0, "waste": false}, {"name": "Кости", "share": 0, "price": 0, "waste": false}, {"name": "Лопатка", "share": 0, "price": 0, "waste": false}, {"name": "На шкуре карбонат", "share": 0, "price": 0, "waste": false}, {"name": "Ноги задние", "share": 0, "price": 0, "waste": false}, {"name": "Окорок без кости", "share": 0, "price": 0, "waste": false}, {"name": "Передняя голяшка", "share": 0, "price": 0, "waste": false}, {"name": "Подлопаточные ребра", "share": 0, "price": 0, "waste": false}, {"name": "Рагу", "share": 0, "price": 0, "waste": false}, {"name": "Ребра", "share": 0, "price": 0, "waste": false}, {"name": "Хрящ", "share": 0, "price": 0, "waste": false}, {"name": "Шея", "share": 0, "price": 0, "waste": false}, {"name": "Шкура", "share": 0, "price": 0, "waste": false}, {"name": "Шпик боковой", "share": 0, "price": 0, "waste": false}, {"name": "Шпик хребтовой", "share": 0, "price": 0, "waste": false}, {"name": "Отход безвозвратный", "share": 0, "price": 0, "waste": true}]};
 const storageKey='devitskiy-unit-economics-v1';
+const wasteProductName='Отход безвозвратный';
 const batchFields=['name','date','count','weight','rawPrice'];
 const byId=id=>document.getElementById(id);
 const two=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -411,11 +418,22 @@ function createProduct(row){
  });
  const [share,price]=tr.querySelectorAll('input');
  const [weight,sales]=tr.querySelectorAll('output');
- price.readOnly=row.waste;
+ if(row.name===wasteProductName){
+  row.waste=true;
+  row.price=0;
+ }
  share.setAttribute('aria-label','Выход, % — '+row.name);
  price.setAttribute('aria-label','Цена, ₽/кг — '+row.name);
  bindNumber(share,()=>row.share,value=>{row.share=value});
- bindNumber(price,()=>row.waste?0:row.price,value=>{if(!row.waste)row.price=value});
+ if(row.waste){
+  const fixedPrice=document.createElement('output');
+  fixedPrice.className='fixed-price';
+  fixedPrice.textContent=format(0);
+  fixedPrice.setAttribute('aria-label','Фиксированная цена, ₽/кг — '+row.name);
+  price.replaceWith(fixedPrice);
+ }else{
+  bindNumber(price,()=>row.price,value=>{row.price=value});
+ }
  byId('products').append(tr);
  return {tr,weight,sales,share};
 }
@@ -739,10 +757,10 @@ function update(){
   view.sales.textContent=format(c.rows[index].revenue,whole);
  });
  byId('totalShare').textContent=format(share);
- byId('totalWeight').textContent=format(c.outputWeight);
+ byId('totalWeight').textContent=format(c.outputWeight,whole);
  byId('totalSales').textContent=format(c.revenue,whole);
  byId('mobile-total-share').textContent=format(share);
- byId('mobile-total-weight').textContent=format(c.outputWeight);
+ byId('mobile-total-weight').textContent=format(c.outputWeight,whole);
  byId('mobile-total-sales').textContent=format(c.revenue,whole);
  byId('rawCost').textContent=format(c.raw,whole);
  expenseViews.forEach((output,item)=>{
@@ -767,7 +785,7 @@ function update(){
  renderIncomeChart(c);
  renderRevenueChart(c);
  syncChartDialog();
- byId('print-meta').textContent=[state.name,state.date,'Выход: '+format(c.outputWeight)+' кг',!balanced?'Выход распределён на '+format(share)+'%':''].filter(Boolean).join(' · ');
+ byId('print-meta').textContent=[state.name,state.date,'Выход: '+format(c.outputWeight,whole)+' кг',!balanced?'Выход распределён на '+format(share)+'%':''].filter(Boolean).join(' · ');
  try{localStorage.setItem(storageKey,JSON.stringify(state))}
  catch{byId('status').textContent='Браузер ограничил сохранение расчёта.'}
 }
@@ -1082,7 +1100,7 @@ function reportText(c){
  const name=state.name.trim();
  const share=c.revenue>0?format(c.afterExpenses/c.revenue*100,one)+'%':'—';
  return ['Калькулятор юнит-экономики продукции',name,state.date,
-  'Выход — '+format(c.outputWeight)+' кг',
+  'Выход — '+format(c.outputWeight,whole)+' кг',
   'Выручка — '+format(c.revenue,whole)+' ₽',
   'Доход после сырья — '+format(c.afterRaw,whole)+' ₽',
   'Доход после расходов — '+format(c.afterExpenses,whole)+' ₽',
